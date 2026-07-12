@@ -1,0 +1,62 @@
+.container{min-height:100vh;background:#f5f6fa;padding-bottom:140rpx}
+.theme-dark{background:#1a1a2e}
+
+.section{background:#fff;margin:20rpx 24rpx;border-radius:16rpx;padding:28rpx 24rpx}
+.theme-dark .section{background:#222240}
+.section-title{font-size:30rpx;font-weight:600;color:#333;margin-bottom:24rpx}
+.theme-dark .section-title{color:#ddd}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24rpx}
+.add-ms-btn{padding:8rpx 24rpx;background:#E8F5F1;color:#2D8B7A;border-radius:20rpx;font-size:24rpx}
+
+.form-row{margin-bottom:22rpx}
+.row-label{display:block;font-size:26rpx;color:#666;margin-bottom:10rpx}
+.theme-dark .row-label{color:#aaa}
+.row-input{width:100%;height:80rpx;border:1rpx solid #e0e0e0;border-radius:12rpx;padding:0 20rpx;font-size:28rpx;box-sizing:border-box;background:#fafafa}
+.theme-dark .row-input{background:#333;border-color:#444;color:#eee}
+.row-textarea{width:100%;min-height:150rpx;border:1rpx solid #e0e0e0;border-radius:12rpx;padding:16rpx 20rpx;font-size:28rpx;box-sizing:border-box;background:#fafafa}
+.theme-dark .row-textarea{background:#333;border-color:#444;color:#eee}
+
+.icon-scroll{white-space:nowrap;padding:4rpx 0}
+.icon-opt{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:80rpx;height:90rpx;border-radius:16rpx;font-size:36rpx;margin-right:12rpx;border:2rpx solid transparent}
+.icon-sel{background:#E8F5F1;border-color:#2D8B7A}
+.icon-emoji{font-size:34rpx;line-height:1.2}
+.icon-name{font-size:18rpx;color:#888;margin-top:2rpx;white-space:nowrap}
+.icon-sel .icon-name{color:#2D8B7A}
+
+.color-row{display:flex;gap:14rpx}
+.color-dot{width:44rpx;height:44rpx;border-radius:50%}
+.color-sel{box-shadow:0 0 0 3rpx rgba(45,139,122,.4);transform:scale(1.15)}
+
+.date-row{display:flex;align-items:center;gap:12rpx}
+.date-picker{padding:14rpx 24rpx;background:#fafafa;border:1rpx solid #e0e0e0;border-radius:12rpx;font-size:26rpx;color:#333}
+.theme-dark .date-picker{background:#333;border-color:#444;color:#ddd}
+.date-sep{color:#999}
+
+.ms-list{margin-top:16rpx}
+.ms-edit-card{background:#fafafa;border-radius:14rpx;padding:20rpx 18rpx;margin-bottom:16rpx}
+.theme-dark .ms-edit-card{background:#2a2a3e}
+.ms-edit-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14rpx}
+.ms-index{font-size:24rpx;font-weight:600;color:#2D8B7A}
+.ms-del{font-size:22rpx;color:#E74C3C}
+.ms-field{margin-bottom:14rpx}
+.ms-label{display:block;font-size:24rpx;color:#888;margin-bottom:6rpx}
+.ms-input{width:100%;height:70rpx;border:1rpx solid #e0e0e0;border-radius:10rpx;padding:0 16rpx;font-size:26rpx;box-sizing:border-box;background:#fff}
+.theme-dark .ms-input{background:#333;border-color:#444;color:#eee}
+.ms-input-half{width:140rpx;height:70rpx;border:1rpx solid #e0e0e0;border-radius:10rpx;padding:0 16rpx;font-size:26rpx;box-sizing:border-box;background:#fff}
+.theme-dark .ms-input-half{background:#333;border-color:#444;color:#eee}
+.ms-value-row{display:flex;align-items:center;gap:12rpx}
+.ms-unit-picker picker{display:block}
+.unit-display{padding:14rpx 22rpx;background:#fff;border:1rpx solid #e0e0e0;border-radius:10rpx;font-size:26rpx;color:#2D8B7A}
+.theme-dark .unit-display{background:#333;border-color:#444}
+
+.cat-scroll{white-space:nowrap;padding:4rpx 0}
+.cat-tag{display:inline-block;padding:8rpx 18rpx;border-radius:20rpx;font-size:23rpx;color:#999;background:#f0f0f0;margin-right:10rpx;border:2rpx solid transparent}
+.cat-sel{background:var(--cat-color)15;color:var(--cat-color);border-color:var(--cat-color);font-weight:500}
+
+.ms-empty{text-align:center;padding:40rpx;font-size:26rpx;color:#ccc}
+
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:20rpx;padding:20rpx 24rpx;padding-bottom:calc(20rpx + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2rpx 12rpx rgba(0,0,0,.05);z-index:100}
+.theme-dark .bottom-bar{background:#222240}
+.btn-cancel,.btn-save{flex:1;height:84rpx;line-height:84rpx;text-align:center;border-radius:42rpx;font-size:30rpx;margin:0;padding:0}
+.btn-cancel{background:#f0f0f0;color:#666}
+.btn-save{background:linear-gradient(135deg,#2D8B7A,#3BA99A);color:#fff}

@@ -1,0 +1,82 @@
+<!-- 笔记加密页面 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 密码设置/验证 -->
+  <view class="password-section" wx:if="{{!unlocked || showSetPassword}}">
+    <view class="password-card">
+      <text class="lock-icon">{{hasPassword ? '🔒' : '🔐'}}</text>
+      <text class="password-title">{{hasPassword ? '请输入密码解锁' : '首次使用，请设置密码'}}</text>
+      <text class="password-hint" wx:if="{{!hasPassword}}">密码用于加密保护您的私密笔记</text>
+      <view class="password-input-wrap">
+        <input class="password-input" type="password" placeholder="输入密码（至少4位）" value="{{password}}" bindinput="onPasswordInput" maxlength="20" focus="{{true}}" />
+        <view class="password-btn" bindtap="{{hasPassword ? 'verifyPassword' : 'setPassword'}}">
+          <text>{{hasPassword ? '解锁' : '设置密码'}}</text>
+        </view>
+      </view>
+      <!-- 生物识别入口 -->
+      <view class="biometric-unlock" wx:if="{{hasPassword && biometricEnabled}}" bindtap="biometricUnlock">
+        <text class="bio-icon">🖐️</text>
+        <text class="bio-text">指纹/面容快速解锁</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已解锁状态 -->
+  <view class="unlock-header" wx:if="{{unlocked && hasPassword}}">
+    <view class="unlock-info">
+      <text class="unlock-icon">🔓</text>
+      <text class="unlock-text">已解锁</text>
+    </view>
+    <view class="unlock-actions">
+      <view class="unlock-btn" bindtap="changePassword">
+        <text>修改密码</text>
+      </view>
+      <view class="unlock-btn lock-btn" bindtap="lockAll">
+        <text>锁定</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 生物识别设置 -->
+  <view class="biometric-setting" wx:if="{{biometricSupported && unlocked}}">
+    <view class="bio-set-row">
+      <view class="bio-set-info">
+        <text class="bio-set-icon">🖐️</text>
+        <view class="bio-set-text">
+          <text class="bio-set-title">指纹/面容解锁</text>
+          <text class="bio-set-desc">开启后可使用生物识别快速解锁</text>
+        </view>
+      </view>
+      <switch checked="{{biometricEnabled}}" bindchange="toggleBiometric" color="#2D8B7A" />
+    </view>
+  </view>
+
+  <!-- 笔记列表 -->
+  <view class="notes-section">
+    <view class="section-header">
+      <text class="section-title">📝 我的笔记</text>
+      <text class="section-hint">点击🔒图标加密/解密</text>
+    </view>
+
+    <view class="loading" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
+
+    <view class="note-item" wx:for="{{notes}}" wx:key="_id">
+      <view class="note-main" bindtap="goDetail" data-id="{{item._id}}" data-title="{{item.title}}" data-content="{{item.content}}">
+        <view class="note-title-row">
+          <text class="note-title">{{item.title}}</text>
+          <text class="note-time">{{item.createdAtText}}</text>
+        </view>
+        <text class="note-preview">{{item.preview || '暂无内容'}}</text>
+      </view>
+      <view class="lock-toggle" bindtap="toggleLock" data-id="{{item._id}}">
+        <text class="lock-icon-small">{{item.isLocked ? '🔒' : '🔓'}}</text>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!loading && notes.length === 0}}">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">还没有笔记</text>
+    </view>
+  </view>
+</view>

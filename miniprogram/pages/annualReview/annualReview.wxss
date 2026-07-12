@@ -1,0 +1,125 @@
+/* 年度回顾样式 */
+.ar-page { min-height: 100vh; background: #f0f2f5; }
+.theme-dark.ar-page { background: #0d1117; }
+
+/* 头部 */
+.ar-header {
+  padding: 48rpx 32rpx 36rpx;
+  padding-top: calc(48rpx + env(safe-area-inset-top));
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  color: #fff;
+}
+.ar-year-row { display: flex; align-items: baseline; gap: 16rpx; margin-bottom: 16rpx; }
+.ar-year-text { font-size: 72rpx; font-weight: 900; line-height: 1; }
+.ar-year-sub { font-size: 30rpx; opacity: 0.85; font-weight: 500; }
+.ar-switch-btn {
+  margin-left: auto; padding: 6rpx 20rpx; background: rgba(255,255,255,0.2);
+  border-radius: 20rpx; font-size: 22rpx;
+}
+.ar-quote {
+  display: block; font-size: 28rpx; opacity: 0.85;
+  font-style: italic; margin-top: 8rpx;
+}
+
+/* 加载 */
+.ar-loading { display: flex; flex-direction: column; align-items: center; padding: 200rpx 0; color: #999; font-size: 28rpx; }
+.ar-load-icon { font-size: 80rpx; margin-bottom: 20rpx; }
+
+/* 内容区 */
+.ar-content {
+  height: calc(100vh - 280rpx); margin-top: -20rpx;
+  border-radius: 32rpx 32rpx 0 0; overflow: hidden;
+  transition: opacity 0.6s ease; opacity: 0;
+}
+.ar-show { opacity: 1; }
+
+/* 卡片 */
+.ar-card {
+  margin: 20rpx 24rpx; padding: 28rpx;
+  background: #fff; border-radius: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+.theme-dark .ar-card { background: #161b22; }
+.ar-card-title {
+  font-size: 30rpx; font-weight: bold; color: #333;
+  display: block; margin-bottom: 20rpx;
+}
+.theme-dark .ar-card-title { color: #e0e0e0; }
+
+/* Hero 卡片 */
+.ar-hero { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+.ar-hero .ar-card-title { color: rgba(255,255,255,0.9); font-size: 26rpx; margin-bottom: 16rpx; }
+.ar-hero-grid { display: flex; justify-content: space-around; }
+.ar-hero-item { display: flex; flex-direction: column; align-items: center; gap: 4rpx; }
+.ar-h-num { font-size: 44rpx; font-weight: 800; }
+.ar-h-label { font-size: 20rpx; opacity: 0.75; }
+
+/* 迷你统计 */
+.ar-mini-stats { display: flex; gap: 12rpx; margin: 0 24rpx; }
+.ar-mini-item {
+  flex: 1; display: flex; align-items: center; gap: 8rpx;
+  padding: 16rpx 14rpx; background: #fff; border-radius: 12rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.04); overflow: hidden;
+}
+.theme-dark .ar-mini-item { background: #161b22; }
+.ar-mini-icon { font-size: 24rpx; flex-shrink: 0; }
+.ar-mini-val { font-size: 20rpx; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-dark .ar-mini-val { color: #aaa; }
+
+/* 图表区域 */
+.ar-chart-area { margin-bottom: 12rpx; }
+.ar-bars { display: flex; gap: 6rpx; align-items: flex-end; height: 220rpx; padding: 0 4rpx; }
+.ar-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ar-bar-tip { font-size: 16rpx; color: #999; margin-bottom: 4rpx; }
+.ar-bar-wrap { width: 100%; height: 180rpx; display: flex; flex-direction: column-reverse; align-items: center; }
+.ar-bar-fill {
+  width: 80%; min-height: 4rpx; border-radius: 4rpx 4rpx 2rpx 2rpx;
+  background: linear-gradient(to top, #667eea, #764ba2);
+  transition: height 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+.ar-bar-month { font-size: 17rpx; color: #999; margin-top: 6rpx; }
+.ar-best-month {
+  text-align: center; font-size: 24rpx; color: #667eea;
+  padding-top: 12rpx; border-top: 1rpx solid rgba(102,126,234,0.15);
+}
+
+/* 分类条 */
+.ar-cat-list { display: flex; flex-direction: column; gap: 12rpx; }
+.ar-cat-row { display: flex; align-items: center; gap: 12rpx; }
+.ar-cat-name { font-size: 24rpx; color: #555; width: 120rpx; flex-shrink: 0; }
+.theme-dark .ar-cat-name { color: #bbb; }
+.ar-cat-bar-bg { flex: 1; height: 18rpx; background: #eee; border-radius: 9rpx; overflow: hidden; }
+.theme-dark .ar-cat-bar-bg { background: #21262d; }
+.ar-cat-bar-fill { height: 100%; background: linear-gradient(90deg,#667eea,#764ba2); border-radius: 9rpx; transition: width 0.8s; }
+.ar-cat-count { font-size: 22rpx; color: #999; width: 50rpx; text-align: right; }
+
+/* 标签云 */
+.ar-tags-cloud { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.ar-tag-pill {
+  padding: 8rpx 20rpx; background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
+  border-radius: 20rpx; font-size: 24rpx; color: #667eea;
+}
+.theme-dark .ar-tag-pill { background: rgba(102,126,234,0.15); color: #a78bfa; }
+.ar-tag-count { font-size: 18rpx; opacity: 0.6; margin-left: 4rpx; }
+
+/* 时段 */
+.ar-time-list { display: flex; flex-direction: column; gap: 10rpx; }
+.ar-time-row { display: flex; align-items: center; gap: 10rpx; }
+.ar-time-lbl { font-size: 22rpx; width: 140rpx; flex-shrink: 0; }
+.ar-time-bar-bg { flex: 1; height: 16rpx; background: #eee; border-radius: 8rpx; overflow: hidden; }
+.theme-dark .ar-time-bar-bg { background: #21262d; }
+.ar-time-bar-fill { height: 100%; border-radius: 8rpx; transition: width 0.6s; }
+.ar-time-cnt { font-size: 20rpx; color: #999; width: 56rpx; text-align: right; }
+
+/* 最长笔记 */
+.ar-longest { display: flex; align-items: center; justify-content: space-between; }
+.ar-longest-info { display: flex; flex-direction: column; gap: 4rpx; flex: 1; overflow: hidden; }
+.ar-longest-title { font-size: 28rpx; font-weight: 600; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-dark .ar-longest-title { color: #e0e0e0; }
+.ar-longest-meta { font-size: 22rpx; color: #999; }
+.ar-longest-arrow { font-size: 40rpx; color: #ccc; font-weight: bold; }
+
+/* 底部 */
+.ar-footer { text-align: center; padding: 40rpx 0 20rpx; }
+.ar-footer-text { font-size: 28rpx; color: #667eea; font-weight: 500; display: block; }
+.ar-footer-sub { font-size: 20rpx; color: #bbb; display: block; margin-top: 8rpx; }

@@ -1,0 +1,88 @@
+<!-- 日历视图页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 顶部占位，与待办页面 header 对齐 -->
+  <view class="nav-spacer"></view>
+  <!-- 顶部导航 -->
+  <view class="toolbar">
+    <view class="toolbar-left" bindtap="goBack">
+      <text class="back-icon">‹</text>
+      <text>返回</text>
+    </view>
+    <view class="toolbar-title">日历视图</view>
+    <view class="toolbar-right" bindtap="goToday">
+      <text>今天</text>
+    </view>
+  </view>
+
+  <!-- 月份切换 -->
+  <view class="month-header">
+    <view class="month-arrow" bindtap="prevMonth">‹</view>
+    <view class="month-title">{{currentYear}}年 {{currentMonth + 1}}月</view>
+    <view class="month-arrow" bindtap="nextMonth">›</view>
+  </view>
+
+  <!-- 星期标题 -->
+  <view class="weekday-row">
+    <view class="weekday" wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
+  </view>
+
+  <!-- 日历网格 -->
+  <view class="calendar-grid">
+    <view
+      wx:for="{{calendarDays}}"
+      wx:key="index"
+      class="calendar-cell {{item.month !== 'current' ? 'cell-other-month' : ''}}"
+      bindtap="selectDate"
+      data-date="{{item.dateStr}}"
+    >
+      <view class="cell-inner {{item.isToday ? 'cell-today' : ''}} {{item.overdue ? 'cell-overdue' : ''}} {{selectedDate === item.dateStr ? 'cell-selected' : ''}} {{item.statutory ? 'cell-holiday' : ''}} {{item.lunarFestival ? 'cell-festival' : ''}} {{item.statutory && !item.statutory.isOffDay ? 'cell-workday' : ''}}">
+        <text class="cell-day">{{item.day}}</text>
+        <!-- 农历/节日文字 -->
+        <text class="cell-lunar" wx:if="{{item.statutory}}">{{item.statutory.text}}</text>
+        <text class="cell-lunar lunar-fest" wx:elif="{{item.lunarFestival}}">{{item.lunarFestival.name}}</text>
+        <text class="cell-lunar lunar-normal" wx:elif="{{item.month === 'current'}}">{{item.lunarDay}}</text>
+        <view class="cell-dot" wx:if="{{item.hasTodo}}">
+          <view class="dot {{item.overdue ? 'dot-overdue' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选中日期的待办列表 -->
+  <view class="date-todos">
+    <view class="date-todos-header" wx:if="{{selectedDate}}">
+      <view class="date-label-wrap">
+        <text class="date-label">{{selectedDate}}</text>
+        <text class="date-lunar" wx:if="{{selectedDateInfo.lunar}}">{{selectedDateInfo.lunar}}</text>
+        <text class="date-festival" wx:if="{{selectedDateInfo.festival}}">{{selectedDateInfo.festival}}</text>
+      </view>
+      <text class="date-todo-count" wx:if="{{selectedDateTodos.length > 0}}">{{selectedDateTodos.length}} 个待办</text>
+    </view>
+
+    <block wx:if="{{selectedDateTodos.length > 0}}">
+      <view class="todo-list">
+        <view
+          wx:for="{{selectedDateTodos}}"
+          wx:key="_id"
+          class="date-todo-item {{item.completed ? 'date-todo-done' : ''}} {{item.isOverdue ? 'date-todo-overdue' : ''}}"
+        >
+          <view class="date-todo-time">{{item.timeText}}</view>
+          <view class="date-todo-title">{{item.title}}</view>
+          <view class="date-todo-status">
+            <text wx:if="{{item.completed}}" class="status-done">✓ 已完成</text>
+            <text wx:elif="{{item.isOverdue}}" class="status-overdue">已过期</text>
+            <text wx:else class="status-pending">待处理</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="no-todos" wx:elif="{{selectedDate}}">
+      <text class="no-todos-text">该日期没有截止的待办事项</text>
+    </view>
+
+    <view class="no-selection" wx:else>
+      <text class="no-todos-text">点击日历中的日期查看当天待办</text>
+    </view>
+  </view>
+</view>

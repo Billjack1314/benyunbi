@@ -1,0 +1,179 @@
+<!-- 待办编辑页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 顶部操作栏 -->
+  <view class="toolbar">
+    <view class="toolbar-left" bindtap="goBack">
+      <text class="back-icon">‹</text>
+      <text>返回</text>
+    </view>
+    <view class="toolbar-title">{{isEdit ? '编辑待办' : '新建待办'}}</view>
+    <view class="toolbar-right" bindtap="saveTodo">
+      <text>保存</text>
+    </view>
+  </view>
+
+  <!-- 表单 -->
+  <scroll-view class="form-scroll" scroll-y>
+  <view class="form">
+
+    <!-- 置顶开关 -->
+    <view class="form-group form-row" bindtap="togglePinned">
+      <view class="form-label">📌 置顶</view>
+      <view class="switch-wrap">
+        <view class="switch {{isPinned ? 'switch-on' : ''}}">
+          <view class="switch-dot"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 待办标题 -->
+    <view class="form-group">
+      <view class="form-label">待办事项</view>
+      <input
+        class="form-input"
+        placeholder="请输入待办内容"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        maxlength="200"
+        placeholder-class="placeholder"
+      />
+    </view>
+
+    <!-- 优先级选择 -->
+    <view class="form-group">
+      <view class="form-label">优先级</view>
+      <view class="priority-list">
+        <view
+          wx:for="{{priorities}}"
+          wx:key="key"
+          class="priority-item {{priority === item.key ? 'priority-active' : ''}}"
+          style="--pri-color: {{item.color}}"
+          bindtap="selectPriority"
+          data-priority="{{item.key}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 四象限选择 -->
+    <view class="form-group">
+      <view class="form-label">🎯 四象限管理</view>
+      <view class="quadrant-grid">
+        <view
+          wx:for="{{quadrants}}"
+          wx:key="key"
+          class="quadrant-cell {{quadrant === item.key ? 'quadrant-selected' : ''}}"
+          style="--q-color: {{item.color}}; --q-bg: {{item.bg}}"
+          bindtap="selectQuadrant"
+          data-quadrant="{{item.key}}"
+        >
+          <view class="q-tag" style="background:{{item.color}}">{{item.tag}}</view>
+          <view class="q-label">{{item.label}}</view>
+          <view class="q-check" wx:if="{{quadrant === item.key}}">✓</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分类选择 -->
+    <view class="form-group">
+      <view class="form-label">分类标签</view>
+      <view class="category-list">
+        <view
+          wx:for="{{categories}}"
+          wx:key="key"
+          class="category-item {{category === item.key ? 'category-active' : ''}}"
+          style="--cat-color: {{item.color}}"
+          bindtap="selectCategory"
+          data-category="{{item.key}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 截止时间 -->
+    <view class="form-group">
+      <view class="form-label">截止时间</view>
+      <picker
+        mode="multiSelector"
+        value="{{dateValue}}"
+        range="{{dateRange}}"
+        bindchange="onDateChange"
+        bindcolumnchange="onColumnChange"
+      >
+        <view class="picker-value {{deadlineText ? '' : 'picker-placeholder'}}">
+          {{deadlineText || '点击选择截止时间（选填）'}}
+          <text class="picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 快速选择 -->
+    <view class="quick-options">
+      <view class="quick-label">快速选择</view>
+      <view class="quick-list">
+        <view class="quick-item" bindtap="setQuickTime" data-type="today">今天</view>
+        <view class="quick-item" bindtap="setQuickTime" data-type="tomorrow">明天</view>
+        <view class="quick-item" bindtap="setQuickTime" data-type="week">本周内</view>
+        <view class="quick-item" bindtap="setQuickTime" data-type="none">不设置</view>
+      </view>
+    </view>
+
+    <!-- 消息提醒 -->
+    <view class="notify-section">
+      <view class="form-group form-row" bindtap="toggleNotify">
+        <view class="form-label">🔔 消息提醒</view>
+        <view class="switch-wrap">
+          <view class="switch {{notify ? 'switch-on' : ''}}">
+            <view class="switch-dot"></view>
+          </view>
+        </view>
+      </view>
+      <!-- 提前提醒选项（开启时显示） -->
+      <view class="notify-advance" wx:if="{{notify}}">
+        <view class="notify-advance-label">提前提醒</view>
+        <view class="notify-advance-list">
+          <view
+            wx:for="{{notifyAdvanceOptions}}"
+            wx:key="value"
+            class="notify-advance-item {{notifyAdvance === item.value ? 'notify-advance-active' : ''}}"
+            bindtap="selectNotifyAdvance"
+            data-value="{{item.value}}"
+          >
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+
+    <!-- 备注 -->
+    <view class="form-group">
+      <view class="form-label">💬 备注说明</view>
+      <textarea
+        class="remark-input"
+        placeholder="添加备注说明（选填）"
+        value="{{remark}}"
+        bindinput="onRemarkInput"
+        maxlength="500"
+        auto-height
+        placeholder-class="placeholder"
+      />
+    </view>
+
+    <!-- 时间信息（编辑时显示） -->
+    <view class="time-info" wx:if="{{isEdit}}">
+      <text class="time-text">创建于 {{createdAtText}}</text>
+    </view>
+
+    <!-- 删除按钮（编辑时） -->
+    <view class="delete-section" wx:if="{{isEdit}}">
+      <view class="delete-btn" bindtap="deleteTodo">
+        <text>删除此待办</text>
+      </view>
+    </view>
+  </view>
+  </scroll-view>
+
+</view>

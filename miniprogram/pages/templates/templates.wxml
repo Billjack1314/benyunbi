@@ -1,0 +1,62 @@
+<!-- 模板库页面 - 竖向双列卡片式 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 搜索 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索模板..." value="{{searchKeyword}}" bindinput="onSearchInput" />
+    </view>
+  </view>
+
+  <!-- 分类标签 -->
+  <scroll-view scroll-x class="category-scroll">
+    <view class="category-wrap">
+      <text class="category-item {{currentCat==='all'?'active':''}}" data-cat="all" catchtap="switchCategory">全部</text>
+      <text class="category-item {{currentCat==='work'?'active':''}}" data-cat="work" catchtap="switchCategory">工作</text>
+      <text class="category-item {{currentCat==='life'?'active':''}}" data-cat="life" catchtap="switchCategory">生活</text>
+      <text class="category-item {{currentCat==='study'?'active':''}}" data-cat="study" catchtap="switchCategory">学习</text>
+      <text class="category-item {{currentCat==='plan'?'active':''}}" data-cat="plan" catchtap="switchCategory">计划</text>
+    </view>
+  </scroll-view>
+
+  <!-- 双列网格模板列表 -->
+  <view class="template-grid">
+    <view class="tpl-card" wx:for="{{templates}}" wx:key="id" catchtap="previewTemplate" data-idx="{{index}}">
+      <!-- 顶部彩色条 + 图标 -->
+      <view class="tpl-card-top" style="background-color: {{item.color}};">
+        <text class="tpl-card-icon">{{item.icon}}</text>
+        <text class="tpl-card-tag">{{item.catName}}</text>
+      </view>
+      <!-- 内容区 -->
+      <view class="tpl-card-body">
+        <text class="tpl-card-title">{{item.title}}</text>
+        <text class="tpl-card-desc">{{item.desc}}</text>
+        <view class="tpl-card-tags">
+          <text class="tpl-card-field" wx:for="{{item.fields}}" wx:for-item="f" wx:key="*this">{{f}}</text>
+        </view>
+      </view>
+      <!-- 底部使用按钮 -->
+      <view class="tpl-card-foot">
+        <text class="tpl-use-btn">使用</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{templates.length === 0}}">
+    <text class="empty-icon">📄</text>
+    <text class="empty-text">没有找到匹配的模板</text>
+  </view>
+
+  <!-- 预览图片弹窗 -->
+  <view class="preview-mask" wx:if="{{showPreview}}" catchtap="closePreview">
+    <view class="preview-popup" catchtap="preventClose">
+      <image src="{{previewImage}}" mode="widthFix" class="preview-img" wx:if="{{previewImage}}"></image>
+      <canvas type="2d" id="previewCanvas" style="width:600rpx;height:{{canvasHeight}}px;" wx:else></canvas>
+      <view class="preview-btns">
+        <view class="pv-btn pv-close" catchtap="closePreview">关闭</view>
+        <view class="pv-btn pv-use" catchtap="useCurrentTpl">使用此模板</view>
+      </view>
+    </view>
+  </view>
+</view>

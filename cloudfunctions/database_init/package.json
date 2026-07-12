@@ -1,0 +1,9 @@
+{
+  "name": "database_init",
+  "version": "1.0.0",
+  "description": "创建数据库索引，优化查询性能",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.0"
+  }
+}

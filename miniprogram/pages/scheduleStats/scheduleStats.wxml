@@ -1,0 +1,120 @@
+<!-- 日程统计页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+
+  <!-- ========== 视图切换：日/周/月 ========== -->
+  <view class="view-tabs">
+    <view
+      class="view-tab {{viewMode === item.key ? 'tab-active' : ''}}"
+      wx:for="{{viewModes}}"
+      wx:key="key"
+      bindtap="switchView"
+      data-key="{{item.key}}"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- ========== 日期选择 ========== -->
+  <view class="date-row">
+    <picker mode="date" value="{{pickerDate}}" bindchange="onDateChange">
+      <view class="date-picker-wrap">
+        <text class="date-arrow">‹</text>
+        <text class="date-text">{{dateLabel}}</text>
+        <text class="date-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- ========== 加载中 / 空状态 ========== -->
+  <view class="loading-box" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="empty-box" wx:elif="{{totalCount === 0}}">
+    <text class="empty-icon">📊</text>
+    <text class="empty-text">该时间段暂无日程数据</text>
+    <text class="empty-hint">添加日程后可查看统计</text>
+  </view>
+
+  <!-- ========== 数据概览 ========== -->
+  <block wx:elif="{{totalCount > 0}}">
+    <!-- 总览卡片 -->
+    <view class="overview-cards">
+      <view class="over-card card-total">
+        <text class="over-num">{{totalCount}}</text>
+        <text class="over-lbl">总日程</text>
+      </view>
+      <view class="over-card card-done">
+        <text class="over-num">{{doneCount}}</text>
+        <text class="over-lbl">已完成</text>
+      </view>
+      <view class="over-card card-pend">
+        <text class="over-num">{{pendingCount}}</text>
+        <text class="over-lbl">未完成</text>
+      </view>
+    </view>
+
+    <!-- 完成率进度条 -->
+    <view class="rate-section">
+      <view class="rate-row">
+        <text class="rate-label">完成率</text>
+        <text class="rate-val">{{completionRate}}%</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{completionRate}}%;"></view>
+      </view>
+    </view>
+
+    <!-- ========== 柱状图：每日分类分布 ========== -->
+    <view class="chart-section">
+      <view class="chart-title">
+        <text>📊 {{viewMode === 'day' ? '每日' : viewMode === 'week' ? '每周' : '每月'}}分类分布</text>
+      </view>
+      <view class="chart-canvas-wrap">
+        <canvas type="2d" id="barCanvas" class="bar-canvas"></canvas>
+      </view>
+      <!-- 图例 -->
+      <view class="chart-legend">
+        <view class="legend-item" wx:for="{{categories}}" wx:key="key">
+          <view class="legend-dot" style="background:{{item.color}};"></view>
+          <text class="legend-name">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ========== 环形饼图：分类占比 ========== -->
+    <view class="chart-section">
+      <view class="chart-title">
+        <text>🍩 分类占比</text>
+      </view>
+      <view class="ring-canvas-wrap">
+        <canvas type="2d" id="ringCanvas" class="ring-canvas"></canvas>
+        <!-- 中心文字 -->
+        <view class="ring-center-text">
+          <text class="ring-center-num">{{totalCount}}</text>
+          <text class="ring-center-lbl">总计</text>
+        </view>
+      </view>
+      <!-- 分类明细列表 -->
+      <view class="cat-detail-list">
+        <view class="cat-detail-row" wx:for="{{categoryStats}}" wx:key="key">
+          <view class="cat-dot-lg" style="background:{{item.color}};"></view>
+          <text class="cat-detail-name">{{item.label}}</text>
+          <view class="cat-mini-bar">
+            <view class="cat-mini-fill" style="width:{{item.percent}}%;background:{{item.color}};"></view>
+          </view>
+          <text class="cat-detail-num">{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ========== 每日详情列表（日视图时显示） ========== -->
+    <view class="detail-section" wx:if="{{viewMode === 'day' && dailyData.length > 0}}">
+      <view class="chart-title"><text>📋 日程详情</text></view>
+      <view class="detail-item" wx:for="{{dailyData}}" wx:key="index">
+        <view class="detail-time" wx:if="{{item.time}}">{{item.time}}</view>
+        <view class="detail-title {{item.completed ? 'detail-done' : ''}}">{{item.title}}</view>
+        <view class="detail-cat-tag" style="background:{{item.color}}15;color:{{item.color}}">{{item.label}}</view>
+      </view>
+    </view>
+  </block>
+
+</view>

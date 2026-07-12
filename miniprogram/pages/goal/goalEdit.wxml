@@ -1,0 +1,118 @@
+<!-- 目标计划编辑页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+
+  <!-- 基本信息 -->
+  <view class="section">
+    <view class="section-title">基本信息</view>
+
+    <!-- 目标名称 -->
+    <view class="form-row">
+      <text class="row-label">目标名称</text>
+      <input class="row-input" placeholder="例如：2026年度自律计划" value="{{title}}" bindinput="onTitleInput" maxlength="30"/>
+    </view>
+
+    <!-- 图标选择 -->
+    <view class="form-row">
+      <text class="row-label">图标</text>
+      <scroll-view scroll-x class="icon-scroll">
+        <view class="icon-opt {{icon === item.icon ? 'icon-sel' : ''}}"
+          wx:for="{{icons}}" wx:key="icon" bindtap="pickIcon" data-icon="{{item.icon}}">
+          <text class="icon-emoji">{{item.icon}}</text>
+          <text class="icon-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 颜色选择 -->
+    <view class="form-row">
+      <text class="row-label">主题色</text>
+      <view class="color-row">
+        <view class="color-dot {{color === item ? 'color-sel' : ''}}" style="background:{{item}}"
+          wx:for="{{colors}}" wx:key="*this" bindtap="pickColor" data-color="{{item}}"></view>
+      </view>
+    </view>
+
+    <!-- 时间范围 -->
+    <view class="form-row">
+      <text class="row-label">时间范围</text>
+      <view class="date-row">
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDate">
+          <view class="date-picker">{{startDateText || '开始日期'}}</view>
+        </picker>
+        <text class="date-sep">~</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDate">
+          <view class="date-picker">{{endDateText || '结束日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 描述 -->
+    <view class="form-row">
+      <text class="row-label">描述</text>
+      <textarea class="row-textarea" placeholder="写下对这个目标的描述..." value="{{description}}" bindinput="onDescInput" maxlength="200"/>
+    </view>
+  </view>
+
+  <!-- 子目标/关键结果 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">🏁 关键结果 / 子目标</text>
+      <view class="add-ms-btn" bindtap="addMilestone">
+        <text>+ 添加</text>
+      </view>
+    </view>
+
+    <view class="ms-list" wx:if="{{milestones.length > 0}}">
+      <view class="ms-edit-card" wx:for="{{milestones}}" wx:key="index">
+        <view class="ms-edit-header">
+          <text class="ms-index">#{{index + 1}}</text>
+          <view class="ms-del" bindtap="removeMilestone" data-index="{{index}}">
+            <text>删除</text>
+          </view>
+        </view>
+
+        <!-- 子目标名称 -->
+        <view class="ms-field">
+          <text class="ms-label">名称</text>
+          <input class="ms-input" placeholder="如：减重10斤" value="{{item.title}}" bindinput="onMSTitle" data-index="{{index}}" maxlength="20"/>
+        </view>
+
+        <!-- 分类 -->
+        <view class="ms-field">
+          <text class="ms-label">分类</text>
+          <scroll-view scroll-x class="cat-scroll">
+            <view class="cat-tag {{item.category === c.key ? 'cat-sel' : ''}}" style="--cat-color:{{c.color}}"
+              wx:for="{{categories}}" wx:key="key" wx:for-item="c" wx:for-index="ci"
+              bindtap="pickMSCategory" data-index="{{index}}" data-cat="{{c.key}}">
+              <text>{{c.icon}} {{c.label}}</text>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 目标数值 -->
+        <view class="ms-field">
+          <text class="ms-label">目标值</text>
+          <view class="ms-value-row">
+            <input class="ms-input-half" type="digit" placeholder="目标" value="{{item.targetValue}}" bindinput="onMSValue" data-index="{{index}}" data-field="targetValue"/>
+            <view class="ms-unit-picker">
+              <picker range="{{unitOptions}}" value="{{item.unitIndex}}" bindchange="onMSUnit" data-index="{{index}}">
+                <view class="unit-display">{{item.unit || '单位'}}</view>
+              </picker>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="ms-empty" wx:else>
+      <text>暂无子目标，点击上方"添加"按钮创建</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="btn-cancel" bindtap="goBack">取消</button>
+    <button class="btn-save" bindtap="saveGoal">{{isEdit ? '保存修改' : '创建目标'}}</button>
+  </view>
+
+</view>

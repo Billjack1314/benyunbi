@@ -1,0 +1,147 @@
+<!-- 年度回顾页面 -->
+<view class="ar-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 顶部渐变头部 -->
+  <view class="ar-header">
+    <view class="ar-year-row">
+      <text class="ar-year-text">{{year}}</text>
+      <text class="ar-year-sub">年度回顾</text>
+      <view class="ar-switch-btn" bindtap="switchYear">切换年份</view>
+    </view>
+    <text class="ar-quote" wx:if="{{showContent}}">「{{quote}}」</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="ar-loading" wx:if="{{loading}}">
+    <text class="ar-load-icon">⏳</text>
+    <text>正在生成年度报告...</text>
+  </view>
+
+  <!-- 主内容区 -->
+  <scroll-view class="ar-content {{showContent ? 'ar-show' : ''}}" scroll-y wx:if="{{!loading}}" enhanced show-scrollbar="{{false}}">
+    
+    <!-- 核心数据卡片 -->
+    <view class="ar-card ar-hero">
+      <text class="ar-card-title">✨ 这一年，你的足迹</text>
+      <view class="ar-hero-grid">
+        <view class="ar-hero-item">
+          <text class="ar-h-num">{{overview.totalNotes}}</text>
+          <text class="ar-h-label">篇笔记</text>
+        </view>
+        <view class="ar-hero-item">
+          <text class="ar-h-num">{{overview.totalWords}}</text>
+          <text class="ar-h-label">个文字</text>
+        </view>
+        <view class="ar-hero-item">
+          <text class="ar-h-num">{{overview.activeDays}}</text>
+          <text class="ar-h-label">天活跃</text>
+        </view>
+        <view class="ar-hero-item">
+          <text class="ar-h-num">{{overview.doneTodos}}</text>
+          <text class="ar-h-label">完成待办</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 详细数据行 -->
+    <view class="ar-mini-stats">
+      <view class="ar-mini-item">
+        <text class="ar-mini-icon">📅</text>
+        <text class="ar-mini-val">最长连续 {{overview.longestStreak}} 天</text>
+      </view>
+      <view class="ar-mini-item">
+        <text class="ar-mini-icon">📝</text>
+        <text class="ar-mini-val">日均 {{overview.avgDailyWords}} 字</text>
+      </view>
+      <view class="ar-mini-item">
+        <text class="ar-mini-icon">⭐</text>
+        <text class="ar-mini-val">{{overview.starNotes}} 篇收藏</text>
+      </view>
+    </view>
+
+    <!-- 月度趋势图 -->
+    <view class="ar-card" wx:if="{{monthlyData.length > 0}}">
+      <text class="ar-card-title">📈 月度创作趋势</text>
+      <view class="ar-chart-area">
+        <view class="ar-bars">
+          <block wx:for="{{monthlyData}}" wx:key="month">
+            <view class="ar-bar-col">
+              <text class="ar-bar-tip">{{item.notes>0?item.notes+'篇':''}}</text>
+              <view class="ar-bar-wrap">
+                <view 
+                  class="ar-bar-fill"
+                  style="height: {{item.notes > 0 ? Math.max(item.notes * 4, 8) : 2}}rpx;"
+                ></view>
+              </view>
+              <text class="ar-bar-month">{{item.month}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+      <view class="ar-best-month" wx:if="{{bestMonth}}">
+        <text>🏆 最勤奋：{{bestMonth.name}}（{{bestMonth.count}} 篇）</text>
+      </view>
+    </view>
+
+    <!-- 分类占比 -->
+    <view class="ar-card" wx:if="{{categoryStats.length > 0}}">
+      <text class="ar-card-title">📂 笔记分类</text>
+      <view class="ar-cat-list">
+        <block wx:for="{{categoryStats}}" wx:key="key">
+          <view class="ar-cat-row">
+            <text class="ar-cat-name">{{item.label}}</text>
+            <view class="ar-cat-bar-bg">
+              <view class="ar-cat-bar-fill" style="width:{{item.percent}}%;"></view>
+            </view>
+            <text class="ar-cat-count">{{item.count}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 高频标签 -->
+    <view class="ar-card" wx:if="{{topTags.length > 0}}">
+      <text class="ar-card-title">🏷️ 年度热词</text>
+      <view class="ar-tags-cloud">
+        <block wx:for="{{topTags}}" wx:key="tag">
+          <view class="ar-tag-pill">#{{item.tag}} <text class="ar-tag-count">{{item.count}}</text></view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 写作时段 -->
+    <view class="ar-card" wx:if="{{timeDistribution.length > 0}}">
+      <text class="ar-card-title">🕐 创作时间段</text>
+      <view class="ar-time-list">
+        <block wx:for="{{timeDistribution}}" wx:key="label">
+          <view class="ar-time-row">
+            <text class="ar-time-lbl" style="color:{{item.color}};">{{item.label}}</text>
+            <view class="ar-time-bar-bg">
+              <view class="ar-time-bar-fill" style="width:{{item.percent}}%; background:{{item.color}};"></view>
+            </view>
+            <text class="ar-time-cnt">{{item.count}}篇</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 最长笔记 -->
+    <view class="ar-card" wx:if="{{longestNote}}" bindtap="openLongestNote">
+      <text class="ar-card-title">📜 年度长文</text>
+      <view class="ar-longest">
+        <view class="ar-longest-info">
+          <text class="ar-longest-title">{{longestNote.title}}</text>
+          <text class="ar-longest-meta">{{longestNote.words}} 字 · {{longestNote.date}}</text>
+        </view>
+        <text class="ar-longest-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 底部结语 -->
+    <view class="ar-footer">
+      <text class="ar-footer-text">继续书写，明年更精彩 ✨</text>
+      <text class="ar-footer-sub">奔云笔 · 记录思考，沉淀灵感</text>
+    </view>
+
+    <view style="height:60rpx;"></view>
+  </scroll-view>
+</view>

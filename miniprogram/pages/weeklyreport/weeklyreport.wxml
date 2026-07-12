@@ -1,0 +1,100 @@
+<!-- 数据周报卡片 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <view class="header">
+    <text class="header-title">📊 数据周报</text>
+    <text class="header-sub">{{weekRange}}</text>
+  </view>
+
+  <!-- 周报卡片预览 -->
+  <view class="report-card" id="reportCard">
+    <view class="card-header">
+      <text class="card-title">📊 奔云笔 · 每周报告</text>
+      <text class="card-date">{{weekRange}}</text>
+    </view>
+
+    <!-- 重点数据 -->
+    <view class="highlight-row">
+      <view class="highlight-item">
+        <text class="hl-num">{{stats.wordCount}}</text>
+        <text class="hl-label">总字数</text>
+      </view>
+      <view class="highlight-divider"></view>
+      <view class="highlight-item">
+        <text class="hl-num">{{stats.noteCount}}</text>
+        <text class="hl-label">笔记数</text>
+      </view>
+      <view class="highlight-divider"></view>
+      <view class="highlight-item">
+        <text class="hl-num">{{stats.todoDone}}</text>
+        <text class="hl-label">完成待办</text>
+      </view>
+    </view>
+
+    <!-- 详细统计 -->
+    <view class="detail-grid">
+      <view class="detail-item">
+        <text class="detail-icon">🍅</text>
+        <view class="detail-info">
+          <text class="detail-num">{{stats.pomoCount}} 个</text>
+          <text class="detail-label">番茄钟</text>
+        </view>
+      </view>
+      <view class="detail-item">
+        <text class="detail-icon">🔥</text>
+        <view class="detail-info">
+          <text class="detail-num">{{stats.checkinDays}} 天</text>
+          <text class="detail-label">打卡天数</text>
+        </view>
+      </view>
+      <view class="detail-item">
+        <text class="detail-icon">⏰</text>
+        <view class="detail-info">
+          <text class="detail-num">{{stats.focusHours}}h</text>
+          <text class="detail-label">专注时长</text>
+        </view>
+      </view>
+      <view class="detail-item">
+        <text class="detail-icon">🎯</text>
+        <view class="detail-info">
+          <text class="detail-num">{{stats.goalDone}}</text>
+          <text class="detail-label">达成目标</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 活跃度条形图 -->
+    <view class="bar-section">
+      <text class="bar-title">📈 每日活跃度</text>
+      <view class="bar-row">
+        <view wx:for="{{dailyBars}}" wx:key="day" class="bar-col">
+          <view class="bar-wrap">
+            <view class="bar-fill" style="height: {{item.height}}px"></view>
+          </view>
+          <text class="bar-day">{{item.day}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 一句语录 -->
+    <view class="quote-section">
+      <text class="quote-text">「{{quote}}」</text>
+    </view>
+
+    <view class="card-footer">
+      <text class="footer-text">奔云笔 - 记录思考，沉淀灵感</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-bar">
+    <button class="share-btn" open-type="share">
+      <text>📤 分享周报</text>
+    </button>
+    <view class="save-btn" bindtap="saveToGallery">
+      <text>💾 保存图片</text>
+    </view>
+  </view>
+
+  <!-- Canvas 用于生成分享图（隐藏） -->
+  <canvas type="2d" id="reportCanvas" class="report-canvas"></canvas>
+</view>

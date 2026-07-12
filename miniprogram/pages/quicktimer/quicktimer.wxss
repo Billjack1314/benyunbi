@@ -1,0 +1,447 @@
+/* ===== 快捷计时页样式 ===== */
+.container {
+  min-height: 100vh;
+  background: #f5f6fa;
+  padding-bottom: 40rpx;
+}
+
+.theme-dark {
+  background: #1a1a2e;
+}
+
+/* 水印 */
+.watermark-text {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  font-size: 56rpx;
+  color: rgba(0, 0, 0, 0.04);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 0;
+  letter-spacing: 8rpx;
+  font-weight: 700;
+}
+
+/* ===== 分类标签栏 ===== */
+.category-bar {
+  white-space: nowrap;
+  padding: 20rpx 24rpx 10rpx;
+}
+
+.category-tag {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 14rpx;
+  border-radius: 28rpx;
+  background: #fff;
+  font-size: 26rpx;
+  color: #666;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
+  vertical-align: middle;
+}
+
+.cat-active {
+  background: linear-gradient(135deg, #2D8B7A, #3BA99A);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4rpx 14rpx rgba(45, 139, 122, 0.3);
+}
+
+/* ===== 预设卡片网格 ===== */
+.timer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16rpx 24rpx;
+  gap: 16rpx;
+  padding-bottom: 180rpx;
+}
+
+.timer-card {
+  width: calc(50% - 8rpx);
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 36rpx 20rpx 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+  border: 3rpx solid transparent;
+  transition: all 0.25s;
+}
+
+.card-selected {
+  border-color: #2D8B7A;
+  background: linear-gradient(135deg, #f0faf7, #f5fffc);
+  box-shadow: 0 4rpx 20rpx rgba(45, 139, 122, 0.2);
+  transform: scale(1.03);
+}
+
+.card-icon {
+  font-size: 56rpx;
+  margin-bottom: 12rpx;
+}
+
+.card-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.card-time {
+  font-size: 24rpx;
+  color: #999;
+  background: #f5f5f5;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+.card-selected .card-name {
+  color: #2D8B7A;
+}
+
+.card-selected .card-time {
+  background: #2D8B7A;
+  color: #fff;
+}
+
+.empty-cat {
+  text-align: center;
+  padding-top: 200rpx;
+  color: #bbb;
+  font-size: 28rpx;
+}
+
+/* ===== 倒计时界面 ===== */
+.countdown-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 60rpx;
+}
+
+.cd-label {
+  font-size: 36rpx;
+  color: #333;
+  font-weight: 700;
+  margin-bottom: 50rpx;
+}
+
+.cd-circle-wrap {
+  position: relative;
+  width: 380rpx;
+  height: 380rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 60rpx;
+}
+
+.cd-circle {
+  width: 380rpx;
+  height: 380rpx;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8rpx 40rpx rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 10rpx solid rgba(45, 139, 122, 0.12);
+  position: relative;
+  z-index: 2;
+}
+
+.cd-finished {
+  border-color: rgba(231, 76, 60, 0.2);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.cd-time {
+  font-size: 88rpx;
+  font-weight: bold;
+  color: #333;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 4rpx;
+}
+
+.cd-status {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+/* 简易进度环 */
+.cd-progress-ring {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.cd-ring-bg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 10rpx solid #e8e8e8;
+  box-sizing: border-box;
+}
+
+.cd-ring-fill {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 10rpx solid transparent;
+  border-top-color: #2D8B7A;
+  border-right-color: #2D8B7A;
+  box-sizing: border-box;
+  transform: rotate(-45deg);
+  --progress: 0;
+  -webkit-mask: conic-gradient(
+    from 0deg,
+    black 0deg,
+    black calc(var(--progress) * 3.6deg),
+    transparent calc(var(--progress) * 3.6deg),
+    transparent 360deg
+  );
+  mask: conic-gradient(
+    from 0deg,
+    black 0deg,
+    black calc(var(--progress) * 3.6deg),
+    transparent calc(var(--progress) * 3.6deg),
+    transparent 360deg
+  );
+}
+
+/* 结束提示 */
+.cd-finished-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.finished-icon {
+  font-size: 72rpx;
+}
+
+.finished-text {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 600;
+  margin-top: 10rpx;
+}
+
+/* 控制按钮 */
+.cd-controls {
+  display: flex;
+  gap: 40rpx;
+}
+
+.cd-btn {
+  padding: 24rpx 56rpx;
+  border-radius: 36rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.cd-reset {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.cd-start {
+  background: linear-gradient(135deg, #2D8B7A, #3BA99A);
+  color: #fff;
+  box-shadow: 0 6rpx 20rpx rgba(45, 139, 122, 0.35);
+}
+
+.cd-pause {
+  background: linear-gradient(135deg, #F39C12, #E8A817);
+  box-shadow: 0 6rpx 20rpx rgba(243, 156, 18, 0.35);
+}
+
+/* ===== 自定义输入栏 ===== */
+.custom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  padding: 20rpx 24rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -2rpx 16rpx rgba(0,0,0,0.06);
+  z-index: 50;
+}
+
+.custom-row {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.custom-input {
+  width: 100%;
+  height: 72rpx;
+  background: #f5f6fa;
+  border-radius: 14rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.custom-time-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.custom-num {
+  flex: 1;
+  height: 72rpx;
+  background: #f5f6fa;
+  border-radius: 14rpx;
+  text-align: center;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.custom-sep {
+  font-size: 32rpx;
+  color: #999;
+  font-weight: bold;
+}
+
+.custom-go {
+  width: 80rpx;
+  height: 72rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(135deg, #2D8B7A, #3BA99A);
+  color: #fff;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ===== 个性化入口 ===== */
+.customize-area {
+  position: fixed; top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none; z-index: 99;
+}
+
+.customize-movable {
+  pointer-events: auto;
+  width: 80rpx; height: 80rpx;
+}
+
+.customize-fab {
+  width: 80rpx; height: 80rpx;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+/* ===== 弹窗公用 ===== */
+.popup-mask {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5); z-index: 999;
+}
+
+.popup-box {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 40rpx 32rpx;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+  z-index: 1000;
+  transform: translateY(100%);
+  transition: transform 0.25s ease-out;
+}
+
+.popup-show { transform: translateY(0); }
+
+.popup-title {
+  font-size: 34rpx; font-weight: 700; color: #333;
+  text-align: center; margin-bottom: 32rpx;
+}
+
+.popup-field { margin-bottom: 28rpx; }
+
+.field-label {
+  font-size: 27rpx; color: #666;
+  margin-bottom: 12rpx; display: block;
+}
+
+.field-input {
+  width: 100%; height: 84rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 14rpx;
+  padding: 0 24rpx; font-size: 29rpx;
+  box-sizing: border-box;
+}
+
+.bg-scroll { white-space: nowrap; padding: 8rpx 0; }
+
+.bg-option {
+  display: inline-flex; flex-direction: column;
+  align-items: center; margin-right: 20rpx;
+  vertical-align: middle;
+}
+
+.bg-preview {
+  width: 96rpx; height: 96rpx;
+  border-radius: 20rpx;
+  border: 3rpx solid transparent;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.2s;
+}
+
+.bg-selected .bg-preview {
+  border-color: #2D8B7A;
+  transform: scale(1.05);
+  box-shadow: 0 4rpx 16rpx rgba(45, 139, 122, 0.3);
+}
+
+.bg-name {
+  font-size: 20rpx; color: #888;
+  margin-top: 8rpx; text-align: center;
+}
+
+.bg-selected .bg-name {
+  color: #2D8B7A; font-weight: 600;
+}
+
+.popup-actions {
+  display: flex; gap: 20rpx; margin-top: 16rpx;
+}
+
+.popup-cancel, .popup-confirm {
+  flex: 1; height: 84rpx; line-height: 84rpx;
+  text-align: center; border-radius: 42rpx;
+  font-size: 30rpx; margin: 0; padding: 0;
+}
+
+.popup-cancel {
+  background: #f0f0f0; color: #666;
+}
+
+.popup-confirm {
+  background: #2D8B7A; color: #fff;
+}

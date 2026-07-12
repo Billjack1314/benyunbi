@@ -1,0 +1,326 @@
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}" style="background: {{customBg}};">
+  <!-- 自定义文字水印 -->
+  <view class="watermark-text" wx:if="{{customText}}">{{customText}}</view>
+  <!-- 用户信息区域 -->
+  <view class="user-header">
+    <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+    <view class="user-info">
+      <text class="nickname">{{userInfo.nickName || '微信用户'}}</text>
+      <text class="openid" wx:if="{{openid}}">ID: {{openid.slice(0,8)}}...</text>
+    </view>
+    
+    <button wx:if="{{!isLogin}}" class="login-btn" bindtap="doLogin">
+      <text>微信登录</text>
+    </button>
+    
+    <view wx:if="{{isLogin}}" class="logout-wrap">
+      <text class="logout-text" bindtap="logout">退出登录</text>
+    </view>
+  </view>
+
+  <!-- 头像昵称编辑区 -->
+  <view class="profile-edit" wx:if="{{isLogin}}">
+    <view class="edit-item">
+      <text class="edit-label">头像</text>
+      <button class="avatar-picker" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="picker-avatar" mode="aspectFill"></image>
+        <text class="edit-hint">点击更换</text>
+      </button>
+    </view>
+    <view class="edit-item nickname-row">
+      <text class="edit-label">昵称</text>
+      <input type="nickname" class="nickname-input" placeholder="请输入昵称" value="{{nickValue}}" bindblur="onNicknameBlur" bindinput="onNicknameInput" />
+      <text class="save-hint" wx:if="{{nickChanged}}" bindtap="saveNickname">保存</text>
+    </view>
+  </view>
+
+  <!-- 本周统计 -->
+  <view class="week-stats" wx:if="{{isLogin}}">
+    <view class="week-stats-header">
+      <text class="week-stats-title">📊 本周统计</text>
+    </view>
+    <view class="week-stats-grid">
+      <view class="week-stat-item">
+        <text class="week-stat-num">{{weekNoteCount}}</text>
+        <text class="week-stat-label">新增笔记</text>
+      </view>
+      <view class="week-stat-item">
+        <text class="week-stat-num">{{weekTodoCount}}</text>
+        <text class="week-stat-label">新增待办</text>
+      </view>
+      <view class="week-stat-item">
+        <text class="week-stat-num done-num">{{weekDoneCount}}</text>
+        <text class="week-stat-label">完成待办</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提示文字 -->
+  <view class="tip-banner" wx:if="{{!isLogin}}">
+    <text class="tip-text">登录后即可使用笔记和待办功能</text>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="goToDashboard">
+      <text class="menu-icon">🏠</text>
+      <text class="menu-text">首页仪表盘</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToNotes">
+      <text class="menu-icon">📝</text>
+      <text class="menu-text">我的笔记</text>
+      <text class="menu-count" wx:if="{{noteCount > 0}}">{{noteCount}}篇</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToDashboard">
+      <text class="menu-icon">📌</text>
+      <text class="menu-text">置顶内容</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToStarred">
+      <text class="menu-icon">⭐</text>
+      <text class="menu-text">收藏笔记</text>
+      <text class="menu-count" wx:if="{{starredCount > 0}}">{{starredCount}}篇</text>
+      <text class="arrow">›</text>
+    </view>
+    
+    <view class="menu-item" bindtap="goToTodos">
+      <text class="menu-icon">✅</text>
+      <text class="menu-text">我的待办</text>
+      <text class="menu-count" wx:if="{{todoCount > 0}}">{{todoCount}}个</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToCalendar">
+      <text class="menu-icon">📅</text>
+      <text class="menu-text">日历视图</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToPomodoro">
+      <text class="menu-icon">🍅</text>
+      <text class="menu-text">番茄钟</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToTemplates">
+      <text class="menu-icon">📋</text>
+      <text class="menu-text">模板库</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-divider"></view>
+
+    <view class="menu-item" bindtap="goToEncrypt">
+      <text class="menu-icon">🔐</text>
+      <text class="menu-text">私密笔记</text>
+      <text class="menu-hint">密码加密 + 指纹面容解锁</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToTrash">
+      <text class="menu-icon">🗑️</text>
+      <text class="menu-text">回收站</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <!-- ===== 新增功能入口 ===== -->
+    <view class="menu-divider"></view>
+    <view class="menu-section-title"><text>效率工具</text></view>
+
+    <view class="menu-item" bindtap="goToGoal">
+      <text class="menu-icon">🎯</text>
+      <text class="menu-text">目标计划</text>
+      <text class="menu-hint">制定并追踪年度目标</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToHeatmap">
+      <text class="menu-icon">📊</text>
+      <text class="menu-text">完成热力图</text>
+      <text class="menu-hint">日历形式展示完成记录</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToReview">
+      <text class="menu-icon">📖</text>
+      <text class="menu-text">旧笔记漫步</text>
+      <text class="menu-hint">随机翻阅旧笔记</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToWeeklyReport">
+      <text class="menu-icon">📊</text>
+      <text class="menu-text">数据周报</text>
+      <text class="menu-hint">每周写作统计卡片</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <!-- 新增功能：心情日历 / 年度回顾 / 笔记时间线 -->
+    <view class="menu-item" bindtap="goToMoodCalendar">
+      <text class="menu-icon">💚</text>
+      <text class="menu-text">心情日历</text>
+      <text class="menu-hint">每日心情记录与热力图</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToAnnualReview">
+      <text class="menu-icon">📅</text>
+      <text class="menu-text">年度回顾</text>
+      <text class="menu-hint">年度创作数据综合报告</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToTimeline">
+      <text class="menu-icon">📜</text>
+      <text class="menu-text">笔记时间线</text>
+      <text class="menu-hint">按日期浏览全部创作历程</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToAchievement">
+      <text class="menu-icon">🏆</text>
+      <text class="menu-text">成就徽章</text>
+      <text class="menu-hint">写作/打卡/专注成就</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToFolders">
+      <text class="menu-icon">📂</text>
+      <text class="menu-text">文件夹管理</text>
+      <text class="menu-hint">自定义分类归档</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToSnippets">
+      <text class="menu-icon">📋</text>
+      <text class="menu-text">快捷短语</text>
+      <text class="menu-hint">预设文本模板快速插入</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToQuickTimer">
+      <text class="menu-icon">⏱️</text>
+      <text class="menu-text">快捷计时</text>
+      <text class="menu-hint">煮蛋、运动、学习一键计时</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToMyShares">
+      <text class="menu-icon">🌐</text>
+      <text class="menu-text">公开分享</text>
+      <text class="menu-hint">管理分享链接</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="goToWebClip">
+      <text class="menu-icon">📎</text>
+      <text class="menu-text">网页剪藏</text>
+      <text class="menu-hint">分享链接自动保存网页</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-divider"></view>
+
+    <view class="menu-divider"></view>
+
+    <view class="menu-item" bindtap="createShortcut">
+      <text class="menu-icon">⚡</text>
+      <text class="menu-text">桌面快捷入口</text>
+      <text class="menu-hint">添加到手机桌面，一键打开</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-divider"></view>
+
+    <view class="menu-item" wx:if="{{isLogin}}" bindtap="showStorageDetail">
+      <text class="menu-icon">💾</text>
+      <text class="menu-text">云存储空间</text>
+      <text class="menu-count storage-bar {{storageWarnColor}}">{{storageUsedText}}/{{storageLimitText}} ({{storagePercent}}%)</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-item" bindtap="toggleTheme">
+      <text class="menu-icon">{{theme === 'dark' ? '☀️' : '🌙'}}</text>
+      <text class="menu-text">{{theme === 'dark' ? '浅色模式' : '深色模式'}}</text>
+      <text class="arrow">›</text>
+    </view>
+    
+    <view class="menu-item" bindtap="showAbout">
+      <text class="menu-icon">ℹ️</text>
+      <text class="menu-text">关于我们</text>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="menu-divider"></view>
+    <view class="menu-section-title"><text>其他</text></view>
+
+    <button class="menu-item menu-btn-reset" open-type="contact" session-from="weapp">
+      <text class="menu-icon">💬</text>
+      <text class="menu-text">联系客服</text>
+      <text class="arrow">›</text>
+    </button>
+
+    <view class="menu-item" bindtap="showPrivacy">
+      <text class="menu-icon">🔒</text>
+      <text class="menu-text">隐私政策</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section" wx:if="{{isLogin}}">
+    <view class="logout-card" bindtap="logout">
+      <text>退出登录</text>
+    </view>
+  </view>
+
+  <!-- 版本号 -->
+  <view class="version">
+    <text>奔云笔 1.0.0</text>
+  </view>
+
+  <!-- 个性化入口（可拖拽悬浮） -->
+  <movable-area class="customize-area">
+    <movable-view class="customize-movable" direction="all" damping="40"
+      x="{{customizeX}}" y="{{customizeY}}"
+      bindchange="onCustomizeMove">
+      <view class="customize-fab customize-icon-only" bindtap="showCustomize">
+        <text>🎨</text>
+      </view>
+    </movable-view>
+  </movable-area>
+
+  <!-- ===== 个性化设置弹窗 ===== -->
+  <view class="popup-mask" wx:if="{{showCustomizePopup}}" bindtap="hideCustomize"></view>
+  <view class="popup-box {{showCustomizePopup ? 'popup-show' : ''}}">
+    <view class="popup-title">个性化设置</view>
+
+    <!-- 背景选择 -->
+    <view class="popup-field">
+      <text class="field-label">选择背景</text>
+      <scroll-view scroll-x class="bg-scroll" enable-flex>
+        <view class="bg-option {{customBgIndex === index ? 'bg-selected' : ''}}"
+          wx:for="{{bgPresets}}" wx:key="index"
+          bindtap="pickBackground" data-index="{{index}}" data-bg="{{item.bg}}">
+          <view class="bg-preview" style="background: {{item.bg}};"></view>
+          <text class="bg-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="popup-field">
+      <text class="field-label">背景文字</text>
+      <input class="field-input" placeholder="选填，如：坚持就是胜利 ✨" value="{{customText}}" bindinput="onCustomTextInput" maxlength="20" />
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="resetCustomize">恢复默认</button>
+      <button class="popup-confirm" bindtap="saveCustomize">确定</button>
+    </view>
+  </view>
+
+  <!-- ===== 导出/导入弹窗已移除 ===== -->
+</view>

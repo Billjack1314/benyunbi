@@ -1,0 +1,55 @@
+/* 成就徽章 */
+.container { min-height: 100vh; background: #f8f9fa; padding: 0 0 60rpx; }
+
+.header { text-align: center; padding: 40rpx 0 20rpx; }
+.header-title { font-size: 40rpx; font-weight: bold; color: #333; display: block; }
+.header-sub { font-size: 26rpx; color: #999; margin-top: 8rpx; display: block; }
+
+.progress-wrap { display: flex; align-items: center; gap: 16rpx; margin: 0 30rpx 30rpx; padding: 20rpx 24rpx; background: #fff; border-radius: 16rpx; }
+.progress-bar { flex: 1; height: 12rpx; background: #e8e8e8; border-radius: 6rpx; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #2D8B7A, #5BC0A0); border-radius: 6rpx; transition: width 0.5s; }
+.progress-text { font-size: 26rpx; color: #2D8B7A; font-weight: 700; min-width: 60rpx; text-align: right; }
+
+.section { margin: 0 20rpx 24rpx; }
+.section-title { font-size: 28rpx; font-weight: 700; color: #333; margin-bottom: 16rpx; display: flex; align-items: center; gap: 8rpx; }
+.section-icon { font-size: 28rpx; }
+.section-count { margin-left: auto; font-size: 24rpx; color: #2D8B7A; font-weight: 400; }
+
+.achievement-grid { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.achievement-card {
+  width: calc(50% - 8rpx); background: #fff; border-radius: 16rpx;
+  padding: 24rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+  display: flex; flex-direction: column; align-items: center; gap: 8rpx;
+  opacity: 0.65;
+}
+.achievement-card.earned { opacity: 1; background: linear-gradient(135deg, #f0faf6 0%, #fff 100%); border: 1rpx solid rgba(45,139,122,0.1); }
+.achievement-icon { font-size: 44rpx; }
+.achievement-name { font-size: 26rpx; font-weight: 600; color: #333; }
+.achievement-desc { font-size: 22rpx; color: #999; text-align: center; }
+.achievement-progress { width: 100%; display: flex; align-items: center; gap: 8rpx; }
+.mini-bar { flex: 1; height: 6rpx; background: #e8e8e8; border-radius: 3rpx; overflow: hidden; }
+.mini-fill { height: 100%; background: #2D8B7A; border-radius: 3rpx; }
+.mini-text { font-size: 18rpx; color: #bbb; }
+.achievement-earned { font-size: 20rpx; color: #2D8B7A; font-weight: 500; }
+
+.recent-list { background: #fff; border-radius: 16rpx; padding: 8rpx 0; }
+.recent-item { display: flex; align-items: center; gap: 16rpx; padding: 16rpx 24rpx; border-bottom: 1rpx solid #f5f5f5; }
+.recent-item:last-child { border-bottom: none; }
+.recent-icon { font-size: 36rpx; }
+.recent-info { display: flex; flex-direction: column; gap: 4rpx; }
+.recent-name { font-size: 28rpx; color: #333; font-weight: 500; }
+.recent-date { font-size: 22rpx; color: #999; }
+
+/* 暗色模式 */
+.theme-dark.container { background: #1a1a2e; }
+.theme-dark .header-title { color: #e0e0e0; }
+.theme-dark .header-sub { color: #888; }
+.theme-dark .progress-wrap { background: #16213e; }
+.theme-dark .progress-bar { background: rgba(255,255,255,0.06); }
+.theme-dark .achievement-card { background: #16213e; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.2); }
+.theme-dark .achievement-card.earned { background: linear-gradient(135deg, #0f2a2b 0%, #16213e 100%); border-color: rgba(45,139,122,0.2); }
+.theme-dark .achievement-name { color: #e0e0e0; }
+.theme-dark .section-title { color: #e0e0e0; }
+.theme-dark .recent-list { background: #16213e; }
+.theme-dark .recent-name { color: #e0e0e0; }
+.theme-dark .recent-item { border-color: rgba(255,255,255,0.05); }

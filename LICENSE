@@ -1,0 +1,50 @@
+MIT License
+
+Copyright (c) 2025 奔云笔 (BenYunBi)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 第三方依赖许可说明 (Third-Party Notices)
+
+本项目使用了以下开源软件，其许可证如下：
+
+| 依赖 | 许可证 | 说明 |
+|------|--------|------|
+| wx-server-sdk | MIT (腾讯) | 微信云开发服务端SDK |
+| 微信小程序基础库 | 微信公众平台许可 | 运行时环境 |
+
+### 云函数依赖 (见各 cloudfunctions/*/package.json)
+
+| 云函数 | 许可证 | 关键依赖 |
+|--------|--------|----------|
+| userLogin | ISC | wx-server-sdk ~3.0.0 |
+| sendReminder | ISC | wx-server-sdk ~3.0.0 |
+| aiWriting | MIT | wx-server-sdk ~3.0.0 |
+
+### 图标资源 (miniprogram/images/)
+
+所有 TabBar 图标由项目内 `generate_icons.py` 脚本使用 Python PIL 纯几何绘制生成，100% 原创设计，
+零版权风险。详见 miniprogram/images/README.md。
+
+### 农历算法 (miniprogram/utils/lunar.js)
+
+基于公开的天文/农历算法数据实现，数据范围为 1900-2100 年。
+参考来源：香港天文台农历数据、公开的农历计算算法。

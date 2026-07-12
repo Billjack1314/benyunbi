@@ -1,0 +1,87 @@
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+
+  <!-- 已收到分享内容 -->
+  <view class="content-area" wx:if="{{receivedData}}">
+    
+    <!-- 预览卡片 -->
+    <view class="preview-card">
+      <!-- 图标区域 -->
+      <view class="preview-icon-wrap">
+        <text class="preview-icon">📥</text>
+        <text class="arrow-down">↓</text>
+      </view>
+
+      <!-- 标题 -->
+      <text class="preview-title">{{saved ? '✅ 已保存' : '📄 收到分享内容'}}</text>
+
+      <!-- 内容预览 -->
+      <view class="preview-info">
+        <text class="info-label">标题</text>
+        <text class="info-value">{{receivedData.title || '未获取到标题'}}</text>
+      </view>
+      <view class="preview-info">
+        <text class="info-label">链接</text>
+        <text class="info-value url-text" bindtap="copyUrl">{{receivedData.url}}</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="action-group" wx:if="{{!saved}}">
+        <button class="btn btn-primary" bindtap="saveAndView" loading="{{saving}}">
+          {{saving ? '保存中...' : '💾 保存到剪藏'}}
+        </button>
+        <button class="btn btn-secondary" bindtap="saveClip" loading="{{saving}}" disabled="{{saving}}">
+          仅保存
+        </button>
+        <button class="btn btn-ghost" bindtap="goBack">
+          放弃
+        </button>
+      </view>
+
+      <view class="action-group" wx:else>
+        <button class="btn btn-primary" bindtap="saveAndView">
+          📋 查看剪藏列表
+        </button>
+        <button class="btn btn-ghost" bindtap="goBack">
+          返回
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 等待接收状态（空状态） -->
+  <view class="content-area" wx:else>
+    <view class="empty-state">
+      <view class="inbox-icon-wrap">
+        <text class="inbox-icon">📥</text>
+        <text class="arrow-down animated">↓</text>
+      </view>
+      <text class="empty-title">等待接收分享内容</text>
+      <text class="empty-desc">从微信或其他 App 分享文字/链接到「奔云笔」，即可在此预览并保存</text>
+    </view>
+  </view>
+
+  <!-- 使用方法 -->
+  <view class="tips-card">
+    <view class="tips-header">
+      <text class="tips-icon">💡</text>
+      <text class="tips-title">使用方法</text>
+    </view>
+    <view class="tips-list">
+      <view class="tip-item">
+        <text class="tip-num">1</text>
+        <text class="tip-text">在微信中长按消息 → 更多打开方式 → 选「奔云笔」</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-num">2</text>
+        <text class="tip-text">在浏览器中打开网页 → 分享 → 发送给朋友 → 选「奔云笔」</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-num">3</text>
+        <text class="tip-text">其他 App 分享 → 发送给朋友 → 选「奔云笔」</text>
+      </view>
+    </view>
+  </view>
+
+
+
+</view>

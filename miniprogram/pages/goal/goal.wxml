@@ -1,0 +1,151 @@
+<!-- 目标计划列表页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+
+  <!-- 顶部Banner -->
+  <view class="goal-banner">
+    <view class="banner-bg"></view>
+    <view class="banner-content">
+      <text class="banner-title">制定目标计划</text>
+      <text class="banner-sub">自律实现人生价值</text>
+    </view>
+  </view>
+
+  <!-- 未登录提示 -->
+  <view class="login-banner" wx:if="{{!isLogin}}">
+    <text class="login-icon">🔒</text>
+    <text>请先登录后使用目标计划</text>
+    <view class="login-btn" bindtap="goLogin"><text>去登录</text></view>
+  </view>
+
+  <!-- 已登录内容 -->
+  <block wx:if="{{isLogin}}">
+
+    <!-- 筛选栏 -->
+    <view class="filter-bar">
+      <view class="filter-tabs">
+        <view class="filter-tab {{currentFilter === 'all' ? 'filter-active' : ''}}" bindtap="switchFilter" data-filter="all">
+          <text>全部</text>
+          <text class="filter-count" wx:if="{{goals.length > 0}}">{{goals.length}}</text>
+        </view>
+        <view class="filter-tab {{currentFilter === 'active' ? 'filter-active' : ''}}" bindtap="switchFilter" data-filter="active">
+          <text>进行中</text>
+        </view>
+        <view class="filter-tab {{currentFilter === 'done' ? 'filter-active' : ''}}" bindtap="switchFilter" data-filter="done">
+          <text>已完成</text>
+        </view>
+      </view>
+      <view class="sort-btn" bindtap="toggleSort">
+        <text>{{sortLabel}}</text>
+      </view>
+    </view>
+
+    <!-- 目标卡片列表 -->
+    <view class="goal-list" wx:if="{{filteredGoals.length > 0}}">
+      <view
+        class="goal-card"
+        wx:for="{{filteredGoals}}"
+        wx:key="_id"
+        bindtap="editGoal"
+        data-id="{{item._id}}"
+      >
+        <!-- 卡片头部 -->
+        <view class="gc-header">
+          <view class="gc-left">
+            <view class="gc-icon" style="background:{{item.color || '#2D8B7A'}}20; border-color:{{item.color || '#2D8B7A'}}">
+              <text>{{item.icon || '🎯'}}</text>
+            </view>
+            <view class="gc-info">
+              <view class="gc-title-row">
+                <text class="gc-pin" wx:if="{{item.isPinned}}">📌</text>
+                <text class="gc-title">{{item.title || '未命名目标'}}</text>
+              </view>
+              <text class="gc-date">{{item.startDateText}} ~ {{item.endDateText}}</text>
+            </view>
+          </view>
+          <view class="gc-progress-box">
+            <text class="gc-progress-num" style="color:{{item.progressColor || '#2D8B7A'}}">{{item.progress}}%</text>
+            <text class="gc-arrow" wx:if="{{!item.collapsed && item.milestones.length > 0}}">∧</text>
+            <text class="gc-arrow" wx:elif="{{item.milestones.length > 0}}">∨</text>
+          </view>
+        </view>
+
+        <!-- 进度条 -->
+        <view class="gc-progress-bar-wrap">
+          <view class="gc-progress-bar">
+            <view class="gc-progress-fill" style="width:{{item.progress}}%; background:{{item.progressColor || '#2D8B7A'}}"></view>
+          </view>
+        </view>
+
+        <!-- 子目标/里程碑列表（展开状态） -->
+        <view class="gc-milestones" wx:if="{{!item.collapsed && item.milestones.length > 0}}">
+          <view
+            class="gm-item {{ms.completed ? 'gm-done' : ''}}"
+            wx:for="{{item.milestones}}"
+            wx:key="order"
+            catchtap="toggleMilestone"
+            data-goal-id="{{item._id}}"
+            data-ms-index="{{index}}"
+          >
+            <view class="gm-check {{ms.completed ? 'gm-checked' : ''}}">
+              <text wx:if="{{ms.completed}}">✓</text>
+            </view>
+            <view class="gm-body">
+              <view class="gm-row-top">
+                <text class="gm-category" style="color:{{ms.color || '#888'}}">{{ms.icon || '📌'}} {{ms.category || '里程碑'}}</text>
+                <text class="gm-pct" style="color:{{ms.completed ? '#27AE60' : (ms.color || '#2D8B7A')}}">{{ms.msProgress}}%</text>
+              </view>
+              <text class="gm-title {{ms.completed ? 'gm-title-done' : ''}}">{{ms.title}}</text>
+              <view class="gm-detail">
+                <text>{{ms.currentValue || 0}}{{ms.unit || ''}}/{{ms.targetValue || '?'}}{{ms.unit || ''}}</text>
+                <text class="gm-flag" wx:if="{{ms.isFlagged}}">🚩 进行中</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 状态标签 -->
+        <view class="gc-footer">
+          <view class="gc-status-tag {{item.status === 'completed' ? 'tag-done' : item.status === 'expired' ? 'tag-expired' : 'tag-active'}}">
+            <text>{{item.statusText}}</text>
+          </view>
+          <view class="gc-actions">
+            <!-- 完成/恢复按钮 -->
+            <view
+              class="gc-action-btn {{item.status === 'completed' ? 'restore-btn' : 'complete-btn'}}"
+              catchtap="toggleCompleteStatus"
+              data-id="{{item._id}}"
+              wx:if="{{item.status !== 'expired'}}"
+            >
+              <text>{{item.status === 'completed' ? '↺' : '✓'}}</text>
+            </view>
+            <view class="gc-action-btn" catchtap="togglePin" data-id="{{item._id}}">
+              <text>{{item.isPinned ? '📌' : '📍'}}</text>
+            </view>
+            <view class="gc-action-btn delete-action" catchtap="deleteGoal" data-id="{{item._id}}" data-title="{{item.title}}">
+              <text>✕</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:elif="{{goals.length === 0}}">
+      <text class="empty-icon">🎯</text>
+      <text class="empty-text">还没有目标计划</text>
+      <text class="empty-hint">点击下方按钮创建你的第一个目标吧</text>
+    </view>
+
+    <view class="empty-state" wx:else>
+      <text class="empty-icon">🔍</text>
+      <text class="empty-text">该筛选条件下暂无目标</text>
+    </view>
+
+  </block>
+
+  <!-- 新建目标按钮 -->
+  <view class="fab-btn" wx:if="{{isLogin}}" bindtap="createGoal">
+    <text class="fab-icon">+</text>
+  </view>
+
+</view>

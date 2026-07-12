@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="header">
+    <text class="header-title">🌐 我的分享</text>
+    <text class="header-desc">管理你创建的公开分享链接</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}"><text>加载中...</text></view>
+
+  <view class="share-list" wx:if="{{!loading && shares.length > 0}}">
+    <view class="share-item" wx:for="{{shares}}" wx:key="_id">
+      <view class="share-main" bindtap="previewShare" data-shareid="{{item.shareId}}">
+        <view class="share-title">{{item.title || '无标题'}}</view>
+        <view class="share-meta">
+          <text class="share-date">{{item.createTime}}</text>
+          <text class="share-views">👁 {{item.viewCount || 0}}</text>
+        </view>
+      </view>
+      <view class="share-actions">
+        <text class="share-act" bindtap="copyShareLink" data-shareid="{{item.shareId}}">📋</text>
+        <text class="share-act del {{deletingId === item.shareId ? 'deleting' : ''}}" bindtap="deleteShare" data-shareid="{{item.shareId}}">🗑</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && shares.length === 0}}">
+    <text class="empty-icon">📭</text>
+    <text class="empty-text">还没有创建分享链接</text>
+    <text class="empty-hint">在笔记编辑页面可以创建公开分享</text>
+  </view>
+</view>

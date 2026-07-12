@@ -1,0 +1,132 @@
+<!-- 首页仪表盘 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 欢迎区域 -->
+  <view class="welcome-card">
+    <view class="welcome-greeting">{{greeting}} 👋</view>
+    <view class="welcome-date">{{dateStr}} {{weekdayStr}}</view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="stats-row">
+    <view class="stat-card stat-notes" bindtap="goToNotes">
+      <text class="stat-num">{{totalNotes}}</text>
+      <text class="stat-label">笔记</text>
+    </view>
+    <view class="stat-card stat-todos" bindtap="goToTodos">
+      <text class="stat-num">{{activeTodos}}</text>
+      <text class="stat-label">待处理</text>
+    </view>
+    <view class="stat-card stat-total">
+      <text class="stat-num">{{totalTodos}}</text>
+      <text class="stat-label">总待办</text>
+    </view>
+  </view>
+
+  <!-- 置顶内容 -->
+  <view class="section" wx:if="{{pinnedNotes.length > 0 || pinnedTodos.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">📌 置顶</text>
+    </view>
+    <!-- 置顶笔记 -->
+    <view class="pinned-list" wx:if="{{pinnedNotes.length > 0}}">
+      <view class="pinned-item pinned-note-item" wx:for="{{pinnedNotes}}" wx:key="_id" bindtap="goToNoteDetail" data-id="{{item._id}}" data-title="{{item.title}}" data-content="{{item.content}}">
+        <view class="pinned-meta">
+          <text class="pinned-type note-type">📝 笔记</text>
+          <text class="pinned-date">{{item.createdAtText}}</text>
+        </view>
+        <text class="pinned-title">{{item.title || '无标题'}}</text>
+      </view>
+    </view>
+    <!-- 置顶待办 -->
+    <view class="pinned-list" wx:if="{{pinnedTodos.length > 0}}">
+      <view class="pinned-item pinned-todo-item {{item.isOverdue ? 'pinned-overdue' : ''}}" wx:for="{{pinnedTodos}}" wx:key="_id" bindtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+        <view class="pinned-meta">
+          <text class="pinned-type todo-type">✅ 待办</text>
+          <text class="pinned-date" wx:if="{{item.deadlineText}}">⏰ {{item.deadlineText}}</text>
+        </view>
+        <view class="pinned-todo-row">
+          <view class="pinned-check {{item.completed ? 'pinned-done' : ''}}">
+            <text wx:if="{{item.completed}}">✓</text>
+          </view>
+          <text class="pinned-title {{item.completed ? 'pinned-title-done' : ''}}">{{item.title}}</text>
+          <text class="pinned-priority">{{item.priority === 'high' ? '🔴' : item.priority === 'low' ? '🟢' : ''}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日待办 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">📋 今日待办</text>
+      <view class="section-add" bindtap="goToTodoEdit">
+        <text>+ 添加</text>
+      </view>
+    </view>
+    <view class="today-progress" wx:if="{{todayTotalCount > 0}}">
+      <text>{{todayDoneCount}}/{{todayTotalCount}} 已完成</text>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{todayTotalCount > 0 ? todayDoneCount / todayTotalCount * 100 : 0}}%"></view>
+      </view>
+    </view>
+    <view class="today-list" wx:if="{{todayTodos.length > 0}}">
+      <view class="today-item {{item.completed ? 'today-done' : ''}} {{item.isOverdue ? 'today-overdue' : ''}}" wx:for="{{todayTodos}}" wx:key="_id">
+        <view class="today-check" bindtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+          <text>{{item.completed ? '✅' : '⬜'}}</text>
+        </view>
+        <view class="today-content">
+          <text class="today-title">{{item.title}}</text>
+          <text class="today-time" wx:if="{{item.deadlineText}}">⏰ {{item.deadlineText}}</text>
+        </view>
+        <text class="today-priority">{{item.priority === 'high' ? '🔴' : item.priority === 'low' ? '🟢' : ''}}</text>
+      </view>
+    </view>
+    <view class="section-empty" wx:if="{{todayTodos.length === 0}}">
+      <text>今天还没有待办事项</text>
+    </view>
+  </view>
+
+  <!-- 趋势图表 -->
+  <view class="section" wx:if="{{chartData.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">📊 近7天趋势</text>
+    </view>
+    <view class="chart-wrap">
+      <canvas type="2d" id="statsCanvas" class="stats-canvas"></canvas>
+    </view>
+  </view>
+
+  <!-- 最近笔记 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">📝 最近笔记</text>
+      <view class="section-add" bindtap="goToNoteEdit">
+        <text>+ 新建</text>
+      </view>
+    </view>
+    <view class="recent-list" wx:if="{{recentNotes.length > 0}}">
+      <view class="recent-item" wx:for="{{recentNotes}}" wx:key="_id" bindtap="goToNoteDetail" data-id="{{item._id}}" data-title="{{item.title}}" data-content="{{item.content}}">
+        <view class="recent-title-row">
+          <text class="recent-title">{{item.title || '无标题'}}</text>
+          <text class="recent-date">{{item.createdAtText}}</text>
+        </view>
+        <text class="recent-preview">{{item.preview || '暂无内容'}}</text>
+      </view>
+    </view>
+    <view class="section-empty" wx:if="{{recentNotes.length === 0}}">
+      <text>还没有笔记，开始记录吧</text>
+    </view>
+  </view>
+
+  <!-- 快捷入口 -->
+  <view class="quick-actions">
+    <view class="quick-action" bindtap="goToTodoEdit">
+      <text class="quick-icon">✅</text>
+      <text class="quick-text">新建待办</text>
+    </view>
+    <view class="quick-action" bindtap="goToNoteEdit">
+      <text class="quick-icon">📝</text>
+      <text class="quick-text">新建笔记</text>
+    </view>
+  </view>
+</view>

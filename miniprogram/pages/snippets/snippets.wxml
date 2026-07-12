@@ -1,0 +1,108 @@
+<!-- pages/snippets/snippets.wxml -->
+<view class="snippet-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 头部 -->
+  <view class="sp-header">
+    <text class="sp-title">📋 快捷短语</text>
+    <text class="sp-sub">预设常用文本片段，写笔记时一键插入</text>
+    <view class="sp-header-btns">
+      <view class="sp-reset-btn" bindtap="resetDefaults">
+        <text>↺ 恢复默认</text>
+      </view>
+      <view class="sp-add-btn" bindtap="openAddModal">
+        <text>+ 新增短语</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 短语列表 -->
+  <view class="sp-list" wx:if="{{snippets.length > 0}}">
+    <view
+      wx:for="{{snippets}}"
+      wx:key="id"
+      class="sp-item"
+      bindtap="preview"
+      data-snippet="{{item}}"
+    >
+      <!-- 左侧信息 -->
+      <view class="sp-info">
+        <text class="sp-name">{{item.label}}</text>
+        <text class="sp-preview">{{item.content.length > 60 ? item.content.slice(0, 60) + '...' : item.content}}</text>
+        <text class="sp-len">{{item.content.length}} 字符</text>
+      </view>
+
+      <!-- 右侧操作 -->
+      <view class="sp-actions" catchtap="">
+        <text class="sp-use">📎 使用</text>
+        <text class="sp-edit" catchtap="editSnippet" data-snippet="{{item}}">✏️</text>
+        <text class="sp-del" catchtap="deleteSnippet" data-id="{{item.id}}">🗑</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="sp-empty" wx:else>
+    <text>暂无快捷短语</text>
+    <text class="sp-empty-hint">点击上方按钮添加常用文本模板</text>
+  </view>
+
+  <!-- 新增/编辑弹窗 -->
+  <view class="sp-modal-mask" wx:if="{{showAddModal}}" bindtap="closeAddModal">
+    <view class="sp-modal" catchtap="">
+      <text class="sp-modal-title">{{editingId ? '编辑短语' : '新增快捷短语'}}</text>
+
+      <view class="sp-form-group">
+        <text class="sp-label">名称 *</text>
+        <input
+          class="sp-input"
+          placeholder="如：会议纪要、读书笔记..."
+          value="{{newName}}"
+          maxlength="20"
+          bindinput="onNameInput"
+          focus="{{showAddModal && !editingId}}"
+        />
+      </view>
+
+      <view class="sp-form-group">
+        <text class="sp-label">内容 * (支持 Markdown)</text>
+        <textarea
+          class="sp-textarea"
+          placeholder="输入文本片段内容..."
+          value="{{newContent}}"
+          maxlength="2000"
+          auto-height
+          bindinput="onContentInput"
+          style="min-height:300rpx;"
+        />
+      </view>
+
+      <view class="sp-modal-btns">
+        <view class="sp-btn sp-btn-cancel" bindtap="closeAddModal">
+          <text>取消</text>
+        </view>
+        <view class="sp-btn sp-btn-save" bindtap="saveSnippet">
+          <text>{{editingId ? '保存' : '添加'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 预览弹窗 -->
+  <view class="sp-preview-mask" wx:if="{{showPreviewModal}}" bindtap="closePreview">
+    <view class="sp-preview-card" catchtap="">
+      <view class="sp-preview-header">
+        <text class="sp-preview-name">{{previewSnippet.label}}</text>
+        <text class="sp-preview-close" bindtap="closePreview">✕</text>
+      </view>
+      
+      <scroll-view scroll-y class="sp-preview-content-wrap">
+        <text class="sp-preview-text">{{previewSnippet.content}}</text>
+      </scroll-view>
+
+      <view class="sp-preview-footer">
+        <text class="sp-preview-len">{{previewSnippet.content.length}} 字符</text>
+        <view class="sp-preview-use-btn" bindtap="useSnippet">
+          <text>📋 复制使用</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

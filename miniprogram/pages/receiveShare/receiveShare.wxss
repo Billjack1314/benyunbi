@@ -1,0 +1,275 @@
+/* ===== 容器 ===== */
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 60rpx;
+}
+
+/* ===== 内容区域 ===== */
+.content-area {
+  padding-top: 40rpx;
+}
+
+/* ===== 空状态 - 等待接收 ===== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 40rpx 50rpx;
+}
+.inbox-icon-wrap {
+  position: relative;
+  margin-bottom: 30rpx;
+}
+.inbox-icon {
+  font-size: 120rpx;
+  display: block;
+}
+.arrow-down {
+  position: absolute;
+  top: 90rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 48rpx;
+  color: #E74C3C;
+  font-weight: bold;
+}
+.arrow-down.animated {
+  animation: bounceDown 1.5s ease-in-out infinite;
+}
+@keyframes bounceDown {
+  0%, 100% { top: 85rpx; opacity: 1; }
+  50% { top: 105rpx; opacity: 0.5; }
+}
+.empty-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 14rpx;
+  display: block;
+}
+.empty-desc {
+  font-size: 26rpx;
+  color: #999;
+  text-align: center;
+  line-height: 1.7;
+  max-width: 560rpx;
+  display: block;
+}
+
+/* ===== 预览卡片 ===== */
+.preview-card {
+  margin: 0 28rpx;
+  padding: 36rpx 28rpx 32rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0,0,0,0.08);
+}
+.preview-icon-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+.preview-icon {
+  font-size: 80rpx;
+  display: block;
+}
+.preview-icon-wrap .arrow-down {
+  top: 55rpx;
+  font-size: 36rpx;
+}
+.preview-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2D8B7A;
+  text-align: center;
+  display: block;
+  margin-bottom: 28rpx;
+}
+.preview-info {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 18rpx 20rpx;
+  margin-bottom: 16rpx;
+}
+.info-label {
+  font-size: 22rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 6rpx;
+}
+.info-value {
+  font-size: 27rpx;
+  color: #333;
+  line-height: 1.5;
+  word-break: break-all;
+  display: block;
+}
+.url-text {
+  color: #2D8B7A;
+}
+
+/* ===== 操作按钮组 ===== */
+.action-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+.btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 29rpx;
+  font-weight: 500;
+  padding: 0;
+  margin: 0;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn::after {
+  display: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #2D8B7A, #1F6E5C);
+  color: #fff;
+}
+.btn-primary[disabled] {
+  opacity: 0.6;
+}
+.btn-secondary {
+  background: #e8f5ee;
+  color: #2D8B7A;
+}
+.btn-ghost {
+  background: transparent;
+  color: #999;
+  font-size: 27rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+}
+
+/* ===== 使用方法卡片 ===== */
+.tips-card {
+  margin: 30rpx 28rpx 0;
+  padding: 28rpx 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+}
+.tips-header {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 22rpx;
+}
+.tips-icon {
+  font-size: 28rpx;
+}
+.tips-title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #333;
+}
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+}
+.tip-num {
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #e8f5ee;
+  color: #2D8B7A;
+  font-size: 23rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.tip-text {
+  font-size: 26rpx;
+  color: #555;
+  line-height: 40rpx;
+  flex: 1;
+}
+
+/* ===== 底部提示 ===== */
+.bottom-hint {
+  margin: 40rpx 28rpx 0;
+  padding: 18rpx 20rpx;
+  background: #fffbea;
+  border-radius: 10rpx;
+  border-left: 6rpx solid #f5a623;
+}
+.hint-text {
+  font-size: 23rpx;
+  color: #997000;
+  line-height: 1.6;
+  display: block;
+}
+
+/* ===== 暗色主题 ===== */
+.theme-dark .container {
+  background: #121218;
+}
+.theme-dark .empty-title {
+  color: #e0e0e0;
+}
+.theme-dark .empty-desc {
+  color: #666;
+}
+.theme-dark .preview-card {
+  background: #1e1e2a;
+  box-shadow: 0 4rpx 24rpx rgba(0,0,0,0.3);
+}
+.theme-dark .preview-title {
+  color: #4ade9a;
+}
+.theme-dark .preview-info {
+  background: #252535;
+}
+.theme-dark .info-label {
+  color: #777;
+}
+.theme-dark .info-value {
+  color: #ccc;
+}
+.theme-dark .url-text {
+  color: #4ade9a;
+}
+.theme-dark .tips-card {
+  background: #1e1e2a;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.2);
+}
+.theme-dark .tips-title {
+  color: #e0e0e0;
+}
+.theme-dark .tip-text {
+  color: #999;
+}
+.theme-dark .tip-num {
+  background: #252535;
+  color: #4ade9a;
+}
+.theme-dark .bottom-hint {
+  background: #2a2500;
+  border-left-color: #f5a623;
+}
+.theme-dark .hint-text {
+  color: #c9a530;
+}
+.theme-dark .btn-secondary {
+  background: #1a3028;
+  color: #4ade9a;
+}

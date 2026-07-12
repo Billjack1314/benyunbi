@@ -1,0 +1,23 @@
+.container { min-height: 100vh; background: #f5f5f5; }
+.loading, .error { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 200rpx; gap: 20rpx; }
+.error-icon { font-size: 80rpx; }
+.error-text { font-size: 28rpx; color: #999; }
+
+.share-header { padding: 24rpx 32rpx; display: flex; justify-content: space-between; align-items: center; }
+.share-badge { font-size: 24rpx; color: #2D8B7A; background: rgba(45,139,122,0.08); padding: 6rpx 16rpx; border-radius: 16rpx; }
+.share-copy { font-size: 26rpx; color: #2D8B7A; }
+
+.note-card { margin: 0 24rpx; background: #fff; border-radius: 16rpx; padding: 32rpx; box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.04); }
+.note-meta { display: flex; align-items: center; gap: 14rpx; margin-bottom: 16rpx; }
+.note-category { font-size: 22rpx; color: #2D8B7A; background: #E8F5F1; padding: 4rpx 14rpx; border-radius: 10rpx; }
+.note-date { font-size: 22rpx; color: #bbb; }
+.note-views { font-size: 22rpx; color: #bbb; }
+.note-title { font-size: 38rpx; font-weight: 700; color: #333; margin-bottom: 16rpx; line-height: 1.4; }
+.note-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-bottom: 16rpx; }
+.note-tag { font-size: 22rpx; color: #2D8B7A; }
+.note-body { font-size: 29rpx; color: #444; line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
+.note-images { margin-top: 20rpx; }
+.note-img { width: 100%; border-radius: 10rpx; margin-bottom: 12rpx; }
+
+.footer { text-align: center; padding: 40rpx; }
+.footer text { font-size: 22rpx; color: #ccc; }

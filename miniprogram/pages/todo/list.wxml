@@ -1,0 +1,468 @@
+<!-- 待办清单页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}" style="background: {{customBg}};">
+  <!-- 自定义文字水印（固定层） -->
+  <view class="watermark-text" wx:if="{{customText}}">{{customText}}</view>
+
+  <!-- 顶部 -->
+  <view class="header">
+    <view class="header-title">待办清单</view>
+    <view class="header-actions">
+      <view class="header-batch-btn" bindtap="toggleBatchMode" wx:if="{{displayTodos.length > 0}}">
+        <text>{{isBatchMode ? '✕ 取消' : '☑ 批量'}}</text>
+      </view>
+      <view class="header-view-btn" bindtap="toggleViewMode" title="{{viewMode === 'card' ? '切换到紧凑列表' : viewMode === 'compact' ? '切换到四象限' : viewMode === 'quadrant' ? '切换到分类卡片' : '切换到卡片视图'}}">
+        <text>{{viewMode === 'card' ? '☰' : viewMode === 'compact' ? '田' : viewMode === 'quadrant' ? '▦' : '▤'}}</text>
+      </view>
+      <view class="header-sync-btn" bindtap="manualSync">
+        <text class="{{syncing ? 'syncing' : ''}}">🔄</text>
+      </view>
+      <view class="header-search-btn" bindtap="toggleSearch">
+        <text>{{showSearch ? '✕' : '🔍'}}</text>
+      </view>
+      <view class="header-count" wx:if="{{activeTodoCount > 0}}">{{activeTodoCount}} 项待处理</view>
+    </view>
+  </view>
+
+
+
+    <!-- 同步状态 -->
+    <view class="sync-status" wx:if="{{lastSyncTime}}">
+      <text class="sync-text">上次同步: {{lastSyncTime}}</text>
+    </view>
+
+    <!-- 搜索栏 -->
+    <view class="search-bar" wx:if="{{showSearch}}">
+      <view class="search-input-wrap">
+        <text class="search-icon">🔍</text>
+        <input
+          class="search-input"
+          placeholder="搜索待办事项或备注..."
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          focus="{{true}}"
+        />
+        <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">
+          <text>✕</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未登录提示 -->
+    <view class="login-banner" wx:if="{{!isLogin}}">
+      <view class="login-banner-text">
+        <text class="banner-icon">🔒</text>
+        <text>请先登录后再管理待办事项</text>
+      </view>
+      <view class="login-btn-inline" bindtap="goToMine">
+        <text>去登录</text>
+      </view>
+    </view>
+
+    <!-- 分类筛选栏 -->
+    <scroll-view class="category-bar" wx:if="{{isLogin}}" scroll-x enable-flex>
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="category-tag {{currentCategory === item.key ? 'category-tag-active' : ''}}"
+        style="--cat-color: {{item.color}}"
+        bindtap="switchCategory"
+        data-category="{{item.key}}"
+      >
+        <text>{{item.label}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 排序栏 -->
+    <scroll-view class="sort-bar" wx:if="{{isLogin}}" scroll-x enable-flex>
+      <view
+        wx:for="{{sortModes}}"
+        wx:key="key"
+        class="sort-tag {{sortMode === item.key ? 'sort-tag-active' : ''}}"
+        bindtap="switchSort"
+        data-mode="{{item.key}}"
+      >
+        <text>{{item.label}} {{item.icon}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- Tab 切换 -->
+    <view class="tab-bar" wx:if="{{isLogin}}">
+      <view
+        class="tab-item {{currentTab === 'active' ? 'tab-active' : ''}}"
+        bindtap="switchTab"
+        data-tab="active"
+      >
+        未完成
+        <view class="tab-badge" wx:if="{{activeTodos.length > 0}}">{{activeTodos.length}}</view>
+      </view>
+      <view
+        class="tab-item {{currentTab === 'done' ? 'tab-active' : ''}}"
+        bindtap="switchTab"
+        data-tab="done"
+      >
+        已完成
+        <view class="tab-badge tab-badge-done" wx:if="{{doneTodos.length > 0}}">{{doneTodos.length}}</view>
+      </view>
+    </view>
+
+    <!-- 待办列表 - 卡片模式 -->
+    <block wx:if="{{isLogin && displayTodos.length > 0 && viewMode === 'card'}}">
+      <!-- 全选栏 -->
+      <view class="batch-select-all" wx:if="{{isBatchMode}}">
+        <view class="bsa-check" bindtap="toggleSelectAll">
+          <text>{{selectedCount === displayTodos.length ? '✅' : '⬜'}}</text>
+        </view>
+        <text class="bsa-text">已选 {{selectedCount}}/{{displayTodos.length}} 项</text>
+      </view>
+      <view class="todo-list">
+        <view
+          class="todo-card {{item.isOverdue ? 'overdue-card' : ''}} {{item.isPinned ? 'pinned-card' : ''}} {{isBatchMode && selectedIds[item._id] ? 'todo-selected' : ''}}"
+          wx:for="{{displayTodos}}"
+          wx:key="_id"
+        >
+          <view class="todo-main">
+            <!-- 批量选择 -->
+            <view class="todo-batch-check" wx:if="{{isBatchMode}}" catchtap="toggleSelect" data-id="{{item._id}}">
+              <text>{{selectedIds[item._id] ? '✅' : '⬜'}}</text>
+            </view>
+            <view class="checkbox {{item.completed ? 'checkbox-checked' : ''}}" bindtap="{{isBatchMode ? 'toggleSelect' : 'toggleTodo'}}" data-id="{{item._id}}" data-completed="{{item.completed}}">
+              <text wx:if="{{item.completed}}">✓</text>
+            </view>
+            <view class="todo-content" bindtap="{{isBatchMode ? 'toggleSelect' : 'editTodo'}}" data-id="{{item._id}}">
+              <view class="todo-title-row">
+                <text class="pinned-icon" wx:if="{{item.isPinned}}">📌</text>
+                <text class="priority-icon">{{item.priority === 'high' ? '🔴' : item.priority === 'low' ? '🟢' : ''}}</text>
+                <view class="todo-title {{item.completed ? 'todo-done' : ''}}">
+                  {{item.title}}
+                </view>
+              </view>
+              <view class="todo-meta-row">
+                <view class="todo-category-badge" style="background: {{item.category === 'work' ? '#4A90D9' : item.category === 'life' ? '#27AE60' : item.category === 'study' ? '#F39C12' : item.category === 'health' ? '#E74C3C' : '#95A5A6'}}20; color: {{item.category === 'work' ? '#4A90D9' : item.category === 'life' ? '#27AE60' : item.category === 'study' ? '#F39C12' : item.category === 'health' ? '#E74C3C' : '#95A5A6'}}">
+                  {{item.category === 'work' ? '💼 工作' : item.category === 'life' ? '🏠 生活' : item.category === 'study' ? '📚 学习' : item.category === 'health' ? '🏃 健康' : '📌 其他'}}
+                </view>
+                <text class="time-text">创建于 {{item.createdAtText}}</text>
+                <text class="time-text {{item.isOverdue ? 'overdue-text' : ''}}" wx:if="{{item.deadline}}">
+                   · 截止 {{item.deadlineText}}
+                </text>
+                <text class="repeat-tag" wx:if="{{item.repeatType && item.repeatType !== 'none'}}">
+                  🔁{{item.repeatType === 'daily' ? '每天' : item.repeatType === 'weekly' ? '每周' : '每月'}}
+                </text>
+              </view>
+              <view class="remark-preview" wx:if="{{item.remark}}">
+                <text>💬 {{item.remark}}</text>
+              </view>
+            </view>
+          </view>
+          <view class="todo-actions">
+            <view class="todo-delete" catchtap="deleteTodo" data-id="{{item._id}}" data-title="{{item.title}}">
+              <text>✕</text>
+            </view>
+            <button class="todo-share-btn" open-type="share" data-item="{{item}}">
+              <text>↗</text>
+            </button>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 待办列表 - 紧凑模式 -->
+    <block wx:if="{{isLogin && displayTodos.length > 0 && viewMode === 'compact'}}">
+      <view class="todo-list-compact">
+        <view
+          class="todo-compact-item {{item.isOverdue ? 'comp-overdue' : ''}} {{item.isPinned ? 'comp-pinned' : ''}}"
+          wx:for="{{displayTodos}}"
+          wx:key="_id"
+        >
+          <view class="comp-checkbox {{item.completed ? 'comp-checked' : ''}}" bindtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+            <text wx:if="{{item.completed}}">✓</text>
+          </view>
+          <view class="comp-main" bindtap="editTodo" data-id="{{item._id}}">
+            <view class="comp-title-row">
+              <text class="comp-pin" wx:if="{{item.isPinned}}">📌</text>
+              <text class="comp-priority">{{item.priority === 'high' ? '🔴' : item.priority === 'low' ? '🟢' : '🟡'}}</text>
+              <view class="comp-title {{item.completed ? 'comp-done' : ''}}">{{item.title || '无标题'}}</view>
+            </view>
+            <view class="comp-meta">
+              <text>{{item.createdAtText}}</text>
+              <text wx:if="{{item.deadline}}" class="{{item.isOverdue ? 'comp-overdue-text' : ''}}">截止 {{item.deadlineText}}</text>
+              <text wx:if="{{item.repeatType && item.repeatType !== 'none'}}" class="comp-repeat">🔁</text>
+              <text wx:if="{{item.remark}}">💬</text>
+            </view>
+          </view>
+          <view class="comp-actions">
+            <view class="comp-delete" catchtap="deleteTodo" data-id="{{item._id}}" data-title="{{item.title}}">
+              <text>✕</text>
+            </view>
+            <button class="comp-share" open-type="share" data-item="{{item}}">
+              <text>↗</text>
+            </button>
+          </view>
+        </view>
+      </view>
+      <view class="compact-footer">
+        <text>— 已显示全部 {{displayTodos.length}} 条 —</text>
+      </view>
+    </block>
+
+    <!-- 待办列表 - 四象限模式 -->
+    <block wx:if="{{isLogin && viewMode === 'quadrant'}}">
+      <view class="quadrant-view">
+        <view class="quadrant-axis-label top-label">重要</view>
+        <view class="quadrant-axis-row">
+          <view class="quadrant-box q1-box" style="border-color: {{quadrants[0].color}}">
+            <view class="q-header" style="background: {{quadrants[0].bg}}">
+              <text class="q-icon">{{quadrants[0].icon}}</text>
+              <view class="q-header-text">
+                <text class="q-header-title" style="color:{{quadrants[0].color}}">{{quadrants[0].label}}</text>
+                <text class="q-header-tag" style="color:{{quadrants[0].color}}">{{quadrants[0].tag}}</text>
+              </view>
+              <view class="q-count" wx:if="{{quadrantTodos.q1.length > 0}}" style="background:{{quadrants[0].color}}">{{quadrantTodos.q1.length}}</view>
+            </view>
+            <view class="q-items" wx:if="{{quadrantTodos.q1.length > 0}}">
+              <view class="q-item {{item.isOverdue ? 'q-overdue' : ''}}"
+                wx:for="{{quadrantTodos.q1}}" wx:key="_id"
+                bindtap="editTodo" data-id="{{item._id}}"
+              >
+                <view class="q-item-check {{item.completed ? 'q-checked' : ''}}" catchtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+                  <text wx:if="{{item.completed}}">✓</text>
+                </view>
+                <view class="q-item-body">
+                  <text class="q-item-title">{{item.title}}</text>
+                  <text class="q-item-deadline" wx:if="{{item.deadline}}" style="color:{{item.isOverdue ? '#E74C3C' : '#999'}}">{{item.deadlineText}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="q-empty" wx:else>
+              <text>暂无</text>
+            </view>
+          </view>
+
+          <view class="quadrant-box q2-box" style="border-color: {{quadrants[1].color}}">
+            <view class="q-header" style="background: {{quadrants[1].bg}}">
+              <text class="q-icon">{{quadrants[1].icon}}</text>
+              <view class="q-header-text">
+                <text class="q-header-title" style="color:{{quadrants[1].color}}">{{quadrants[1].label}}</text>
+                <text class="q-header-tag" style="color:{{quadrants[1].color}}">{{quadrants[1].tag}}</text>
+              </view>
+              <view class="q-count" wx:if="{{quadrantTodos.q2.length > 0}}" style="background:{{quadrants[1].color}}">{{quadrantTodos.q2.length}}</view>
+            </view>
+            <view class="q-items" wx:if="{{quadrantTodos.q2.length > 0}}">
+              <view class="q-item {{item.isOverdue ? 'q-overdue' : ''}}"
+                wx:for="{{quadrantTodos.q2}}" wx:key="_id"
+                bindtap="editTodo" data-id="{{item._id}}"
+              >
+                <view class="q-item-check {{item.completed ? 'q-checked' : ''}}" catchtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+                  <text wx:if="{{item.completed}}">✓</text>
+                </view>
+                <view class="q-item-body">
+                  <text class="q-item-title">{{item.title}}</text>
+                  <text class="q-item-deadline" wx:if="{{item.deadline}}" style="color:{{item.isOverdue ? '#E74C3C' : '#999'}}">{{item.deadlineText}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="q-empty" wx:else>
+              <text>暂无</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="quadrant-axis-row">
+          <view class="quadrant-box q3-box" style="border-color: {{quadrants[2].color}}">
+            <view class="q-header" style="background: {{quadrants[2].bg}}">
+              <text class="q-icon">{{quadrants[2].icon}}</text>
+              <view class="q-header-text">
+                <text class="q-header-title" style="color:{{quadrants[2].color}}">{{quadrants[2].label}}</text>
+                <text class="q-header-tag" style="color:{{quadrants[2].color}}">{{quadrants[2].tag}}</text>
+              </view>
+              <view class="q-count" wx:if="{{quadrantTodos.q3.length > 0}}" style="background:{{quadrants[2].color}}">{{quadrantTodos.q3.length}}</view>
+            </view>
+            <view class="q-items" wx:if="{{quadrantTodos.q3.length > 0}}">
+              <view class="q-item {{item.isOverdue ? 'q-overdue' : ''}}"
+                wx:for="{{quadrantTodos.q3}}" wx:key="_id"
+                bindtap="editTodo" data-id="{{item._id}}"
+              >
+                <view class="q-item-check {{item.completed ? 'q-checked' : ''}}" catchtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+                  <text wx:if="{{item.completed}}">✓</text>
+                </view>
+                <view class="q-item-body">
+                  <text class="q-item-title">{{item.title}}</text>
+                  <text class="q-item-deadline" wx:if="{{item.deadline}}" style="color:{{item.isOverdue ? '#E74C3C' : '#999'}}">{{item.deadlineText}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="q-empty" wx:else>
+              <text>暂无</text>
+            </view>
+          </view>
+
+          <view class="quadrant-box q4-box" style="border-color: {{quadrants[3].color}}">
+            <view class="q-header" style="background: {{quadrants[3].bg}}">
+              <text class="q-icon">{{quadrants[3].icon}}</text>
+              <view class="q-header-text">
+                <text class="q-header-title" style="color:{{quadrants[3].color}}">{{quadrants[3].label}}</text>
+                <text class="q-header-tag" style="color:{{quadrants[3].color}}">{{quadrants[3].tag}}</text>
+              </view>
+              <view class="q-count" wx:if="{{quadrantTodos.q4.length > 0}}" style="background:{{quadrants[3].color}}">{{quadrantTodos.q4.length}}</view>
+            </view>
+            <view class="q-items" wx:if="{{quadrantTodos.q4.length > 0}}">
+              <view class="q-item {{item.isOverdue ? 'q-overdue' : ''}}"
+                wx:for="{{quadrantTodos.q4}}" wx:key="_id"
+                bindtap="editTodo" data-id="{{item._id}}"
+              >
+                <view class="q-item-check {{item.completed ? 'q-checked' : ''}}" catchtap="toggleTodo" data-id="{{item._id}}" data-completed="{{item.completed}}">
+                  <text wx:if="{{item.completed}}">✓</text>
+                </view>
+                <view class="q-item-body">
+                  <text class="q-item-title">{{item.title}}</text>
+                  <text class="q-item-deadline" wx:if="{{item.deadline}}" style="color:{{item.isOverdue ? '#E74C3C' : '#999'}}">{{item.deadlineText}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="q-empty" wx:else>
+              <text>暂无</text>
+            </view>
+          </view>
+        </view>
+        <view class="quadrant-axis-label bottom-label">不重要</view>
+      </view>
+
+      <!-- 象限视图底部提示 -->
+      <view class="q-view-footer">
+        <text class="q-axis-left">紧急 →</text>
+        <text class="q-axis-right">不紧急 →</text>
+      </view>
+
+      <!-- 有待办但未分配象限的提示 -->
+      <view class="q-hint" wx:if="{{activeTodos.length > 0 && quadrantTodos.q1.length === 0 && quadrantTodos.q2.length === 0 && quadrantTodos.q3.length === 0 && quadrantTodos.q4.length === 0}}">
+        <text class="q-hint-icon">💡</text>
+        <text class="q-hint-text">你有 {{activeTodos.length}} 条待办，点击进入编辑页面为它们分配象限即可在此查看</text>
+        <view class="q-hint-btn" bindtap="toggleViewMode">
+          <text>回到列表编辑</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 待办列表 - 分类卡片模式 -->
+    <block wx:if="{{isLogin && categoryCards.length > 0 && viewMode === 'categoryCard'}}">
+      <view class="catcard-grid">
+        <view
+          class="catcard"
+          wx:for="{{categoryCards}}"
+          wx:key="key"
+          style="background: {{item.bg}}"
+        >
+          <view class="catcard-header">
+            <text class="catcard-name">{{item.name}}</text>
+            <text class="catcard-count">{{item.done}}{{item.total}}</text>
+          </view>
+          <text class="catcard-date">{{selectedDate || '今日'}}</text>
+          <view class="catcard-items">
+            <view
+              class="catcard-row {{sub.completed ? 'row-done' : ''}}"
+              wx:for="{{item.items}}"
+              wx:for-item="sub"
+              wx:key="_id"
+            >
+              <view
+                class="catcard-check {{sub.completed ? 'check-done' : ''}}"
+                catchtap="toggleTodo" data-id="{{sub._id}}" data-completed="{{sub.completed}}"
+              >
+                <text wx:if="{{sub.completed}}">✓</text>
+              </view>
+              <text class="catcard-title {{sub.completed ? 'title-strike' : ''}}" bindtap="editTodo" data-id="{{sub._id}}">{{sub.title}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:elif="{{isLogin}}">
+      <text class="empty-icon">{{currentTab === 'active' ? '📋' : '✅'}}</text>
+      <text class="empty-text">
+        {{currentTab === 'active' ? (currentCategory !== 'all' ? '该分类下暂无待办事项' : '暂无待办事项，点击下方按钮添加吧') : '还没有完成的事项'}}
+      </text>
+    </view>
+
+
+
+  <!-- 新建按钮（固定层） -->
+  <view class="fab-btn" wx:if="{{isLogin && !isBatchMode}}" bindtap="addTodo">
+    <text class="fab-icon">+</text>
+  </view>
+
+  <!-- 批量操作栏（固定在底部） -->
+  <view class="batch-action-bar {{isBatchMode ? 'batch-bar-show' : ''}}">
+    <view class="batch-bar-inner">
+      <view class="batch-act-btn" bindtap="showBatchAction" data-type="done">
+        <text>✅ 标完成</text>
+      </view>
+      <view class="batch-act-btn" bindtap="showBatchAction" data-type="undone">
+        <text>🔄 恢复</text>
+      </view>
+      <view class="batch-act-btn" bindtap="showBatchAction" data-type="category">
+        <text>📁 分类</text>
+      </view>
+      <view class="batch-act-btn batch-act-danger" bindtap="showBatchAction" data-type="delete">
+        <text>🗑 删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 批量分类弹窗 -->
+  <view class="popup-mask" wx:if="{{showBatchCategory}}" bindtap="closeBatchAction"></view>
+  <view class="popup-box {{showBatchCategory ? 'popup-show' : ''}}">
+    <view class="popup-title">选择分类</view>
+    <view class="batch-cat-grid">
+      <view wx:for="{{categories}}" wx:key="key" class="batch-cat-item" wx:if="{{item.key !== 'all'}}" bindtap="batchSetCategory" data-cat="{{item.key}}">
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="closeBatchAction">取消</button>
+    </view>
+  </view>
+
+  <!-- ===== 个性化设置弹窗 ===== -->
+  <view class="popup-mask" wx:if="{{showCustomizePopup}}" bindtap="hideCustomize"></view>
+  <view class="popup-box {{showCustomizePopup ? 'popup-show' : ''}}">
+    <view class="popup-title">个性化设置</view>
+
+    <!-- 背景选择 -->
+    <view class="popup-field">
+      <text class="field-label">选择背景</text>
+      <scroll-view scroll-x class="bg-scroll" enable-flex>
+        <view
+          class="bg-option {{customBgIndex === index ? 'bg-selected' : ''}}"
+          wx:for="{{bgPresets}}"
+          wx:key="index"
+          bindtap="pickBackground"
+          data-index="{{index}}"
+          data-bg="{{item.bg}}"
+        >
+          <view class="bg-preview" style="background: {{item.bg}};"></view>
+          <text class="bg-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="popup-field">
+      <text class="field-label">背景文字</text>
+      <input class="field-input" placeholder="选填，如：坚持就是胜利 ✨" value="{{customText}}" bindinput="onCustomTextInput" maxlength="20" />
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="resetCustomize">恢复默认</button>
+      <button class="popup-confirm" bindtap="saveCustomize">确定</button>
+    </view>
+  </view>
+</view>
+
+<!-- 个性化入口（可拖拽悬浮） -->
+<movable-area class="customize-area">
+  <movable-view class="customize-movable" direction="all" damping="40"
+    x="{{customizeX}}" y="{{customizeY}}"
+    bindchange="onCustomizeMove">
+    <view class="customize-fab customize-icon-only" bindtap="showCustomize">
+      <text>🎨</text>
+    </view>
+  </movable-view>
+</movable-area>

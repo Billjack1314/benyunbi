@@ -1,0 +1,9 @@
+{
+  "name": "aiWriting",
+  "version": "1.0.1",
+  "description": "AI写作辅助云函数 - 混元大模型",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~3.0.0"
+  }
+}

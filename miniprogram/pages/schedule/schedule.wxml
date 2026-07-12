@@ -1,0 +1,350 @@
+<!-- 日程安排页 -->
+<view class="page-wrap" style="background: {{customBg}};">
+  <!-- 自定义文字水印 -->
+  <view class="watermark-text" wx:if="{{customText}}">{{customText}}</view>
+
+<!-- 未登录 -->
+<view wx:if="{{!isLogin}}" class="login-tip">
+  <text class="login-icon">📅</text>
+  <view class="login-text">
+    <text class="login-title">登录后查看日程安排</text>
+    <text class="login-desc">记录每天的时间安排，高效管理每一天</text>
+  </view>
+  <button class="login-btn" bindtap="goLogin">去登录</button>
+</view>
+
+<!-- 已登录 -->
+<block wx:if="{{isLogin}}">
+
+  <!-- 日期头部（点击日期弹月历） -->
+  <view class="date-header">
+    <view class="date-nav" bindtap="prevDay">
+      <text class="nav-arrow">‹</text>
+    </view>
+    <view class="date-center" bindtap="showCalendar">
+      <text class="date-main">{{dateDisplay}}</text>
+      <text class="date-week">{{weekDay}} {{isToday ? '' : '(非今天)'}}</text>
+      <text class="cal-hint">📅</text>
+    </view>
+    <view class="date-nav" bindtap="nextDay">
+      <text class="nav-arrow">›</text>
+    </view>
+    <view wx:if="{{!isToday}}" class="back-today-btn" bindtap="goToday">
+      <text>今</text>
+    </view>
+  </view>
+
+  <!-- 迷你月历弹窗 -->
+  <view class="popup-mask" wx:if="{{showCalendar}}" bindtap="hideCalendar"></view>
+  <view class="calendar-popup {{showCalendar ? 'cal-show' : ''}}" wx:if="{{showCalendar}}">
+    <!-- 月历标题 + 切换月份 -->
+    <view class="cal-header">
+      <text class="cal-arrow" bindtap="calPrevMonth">‹</text>
+      <text class="cal-title">{{calYear}}年{{calMonth}}月</text>
+      <text class="cal-arrow" bindtap="calNextMonth">›</text>
+    </view>
+    <!-- 星期头 -->
+    <view class="cal-weekdays">
+      <text class="cal-wd" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">{{item}}</text>
+    </view>
+    <!-- 日期网格 -->
+    <view class="cal-grid">
+      <view
+        class="cal-day {{item.empty ? 'day-empty' : ''}} {{item.isToday ? 'day-today' : ''}} {{item.isSelected ? 'day-selected' : ''}} {{item.hasSchedule ? 'day-has-schedule' : ''}}"
+        wx:for="{{calDays}}"
+        wx:key="dateStr"
+        data-date="{{item.dateStr}}"
+        bindtap="pickCalDay"
+      >
+        <text>{{item.dayNum}}</text>
+        <view wx:if="{{item.hasSchedule}}" class="day-dot"></view>
+      </view>
+    </view>
+    <!-- 底部操作 -->
+    <view class="cal-footer">
+      <text class="cal-today-btn" bindtap="goTodayCal">回到今天</text>
+    </view>
+  </view>
+
+  <!-- 统计条 -->
+  <view class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-num">{{totalCount}}</text>
+      <text class="stat-label">全部</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item stat-done">
+      <text class="stat-num">{{doneCount}}</text>
+      <text class="stat-label">已完成</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item stat-pending">
+      <text class="stat-num">{{pendingCount}}</text>
+      <text class="stat-label">未完成</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item stat-stats" bindtap="goToStats">
+      <text class="stat-icon">📊</text>
+      <text class="stat-label">统计</text>
+    </view>
+  </view>
+
+  <!-- 视图切换按钮 -->
+  <view class="view-switch-bar">
+    <view class="view-switch-btn {{viewMode === 'list' ? 'switch-active' : ''}}" bindtap="switchViewMode">
+      <text>{{viewMode === 'list' ? '☰ 列表' : '☰ 列表'}}</text>
+    </view>
+    <view class="view-switch-btn {{viewMode === 'card' ? 'switch-active' : ''}}" bindtap="switchViewMode">
+      <text>{{viewMode === 'card' ? '▦ 分类卡片' : '▦ 分类卡片'}}</text>
+    </view>
+  </view>
+
+  <!-- 筛选标签 -->
+  <scroll-view scroll-x class="filter-bar" enhanced show-scrollbar="{{false}}">
+    <view
+      class="filter-tag {{activeFilter === item.key ? 'filter-active' : ''}}"
+      wx:for="{{filters}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="switchFilter"
+    >{{item.label}}</view>
+  </scroll-view>
+
+  <!-- ===== 列表视图 ===== -->
+  <view class="schedule-list" wx:if="{{displaySchedules.length > 0 && viewMode === 'list'}}">
+    <view
+      class="schedule-card {{item.completed ? 'card-done' : ''}} {{item.pinned ? 'card-pinned' : ''}}"
+      wx:for="{{displaySchedules}}"
+      wx:key="_id"
+    >
+      <!-- 时间列 -->
+      <view class="sch-time-col">
+        <text class="sch-time">{{item.time || '--:--'}}</text>
+      </view>
+
+      <!-- 分隔线 -->
+      <view class="sch-line">
+        <view class="sch-dot" style="background: {{item.categoryInfo.dot}}"></view>
+        <view class="sch-vline" style="background: {{item.completed ? '#ccc' : item.categoryInfo.dot}}"></view>
+      </view>
+
+      <!-- 内容区 -->
+      <view class="sch-content" bindtap="openEdit" data-id="{{item._id}}">
+        <!-- 标题行 -->
+        <view class="sch-title-row">
+          <!-- 置顶标记 -->
+          <text wx:if="{{item.pinned}}" class="pin-badge">📌</text>
+          <!-- 分类标签 -->
+          <view class="cat-tag" style="background: {{item.categoryInfo.color}}15; color: {{item.categoryInfo.color}}">
+            <view class="cat-dot" style="background: {{item.categoryInfo.color}}"></view>
+            <text>{{item.categoryInfo.label}}</text>
+          </view>
+          <!-- 标题文字 -->
+          <text class="sch-title {{item.completed ? 'title-done' : ''}}">{{item.title}}</text>
+        </view>
+        <!-- 备注 -->
+        <text wx:if="{{item.note}}" class="sch-note">{{item.note}}</text>
+      </view>
+
+      <!-- 操作区：复选框 + 删除 -->
+      <view class="sch-actions">
+        <!-- 完成勾选 -->
+        <view
+          class="sch-checkbox {{item.completed ? 'checkbox-done' : ''}}"
+          catchtap="toggleDone"
+          data-id="{{item._id}}"
+        >
+          <text wx:if="{{item.completed}}">✓</text>
+        </view>
+        <!-- 置顶按钮 -->
+        <view class="sch-btn pin-btn" catchtap="togglePin" data-id="{{item._id}}">
+          <text>{{item.pinned ? '📌' : '📍'}}</text>
+        </view>
+        <!-- 分享 -->
+        <button class="sch-btn share-btn" open-type="share" data-item="{{item}}">
+          <text>分享</text>
+        </button>
+        <!-- 删除 -->
+        <view class="sch-btn del-btn" catchtap="deleteSchedule" data-id="{{item._id}}">
+          <text>✕</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 分类卡片视图 ===== -->
+  <view class="card-grid" wx:if="{{viewMode === 'card' && categoryCards.length > 0}}">
+    <view
+      class="cat-card"
+      wx:for="{{categoryCards}}"
+      wx:key="key"
+      style="background: {{item.bg}}"
+    >
+      <!-- 卡片头部 -->
+      <view class="cat-card-header">
+        <text class="cat-card-name">{{item.name}}</text>
+        <text class="cat-card-progress">{{item.done}}/{{item.total}}</text>
+      </view>
+      <text class="cat-card-date">{{item.dateStr}}</text>
+      <!-- 待办列表 -->
+      <view class="cat-card-items">
+        <view
+          class="cat-card-item {{sub.completed ? 'item-done' : ''}}"
+          wx:for="{{item.items}}"
+          wx:for-item="sub"
+          wx:key="_id"
+        >
+          <view
+            class="item-checkbox {{sub.completed ? 'checkbox-checked' : ''}}"
+            catchtap="toggleDone"
+            data-id="{{sub._id}}"
+          >
+            <text wx:if="{{sub.completed}}">✓</text>
+          </view>
+          <text class="item-title {{sub.completed ? 'title-done' : ''}}" bindtap="openEdit" data-id="{{sub._id}}">{{sub.title}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{displaySchedules.length === 0}}">
+    <text class="empty-icon">📋</text>
+    <text class="empty-title">{{isToday ? '暂无日程安排' : selectedDate + ' 暂无日程'}}</text>
+    <text class="empty-desc">{{isToday ? '点击下方 + 添加今天的待办事项' : '该日期没有记录的日程'}}</text>
+  </view>
+
+  <!-- 添加按钮（弹窗打开时隐藏，避免遮挡） -->
+  <view class="fab-btn" bindtap="openAdd" wx:if="{{!showEditor && !showCustomizePopup}}">
+    <text class="fab-icon">+</text>
+  </view>
+
+</block>
+
+  <!-- 个性化入口（可拖拽悬浮） -->
+  <movable-area class="customize-area">
+    <movable-view class="customize-movable" direction="all" damping="40"
+      x="{{customizeX}}" y="{{customizeY}}"
+      bindchange="onCustomizeMove">
+      <view class="customize-fab customize-icon-only" bindtap="showCustomize">
+        <text>🎨</text>
+      </view>
+    </movable-view>
+  </movable-area>
+
+  <!-- ===== 个性化设置弹窗 ===== -->
+  <view class="popup-mask" wx:if="{{showCustomizePopup}}" bindtap="hideCustomize"></view>
+  <view class="popup-box {{showCustomizePopup ? 'popup-show' : ''}}">
+    <view class="popup-title">个性化设置</view>
+
+    <!-- 背景选择 -->
+    <view class="popup-field">
+      <text class="field-label">选择背景</text>
+      <scroll-view scroll-x class="bg-scroll" enable-flex>
+        <view class="bg-option {{customBgIndex === index ? 'bg-selected' : ''}}"
+          wx:for="{{bgPresets}}" wx:key="index"
+          bindtap="pickBackground" data-index="{{index}}" data-bg="{{item.bg}}">
+          <view class="bg-preview" style="background: {{item.bg}};"></view>
+          <text class="bg-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="popup-field">
+      <text class="field-label">背景文字</text>
+      <input class="field-input" placeholder="选填，如：坚持就是胜利 ✨" value="{{customText}}" bindinput="onCustomTextInput" maxlength="20" />
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="resetCustomize">恢复默认</button>
+      <button class="popup-confirm" bindtap="saveCustomize">确定</button>
+    </view>
+  </view>
+
+</view>
+
+<!-- 添加/编辑弹窗 -->
+<view class="popup-mask" wx:if="{{showEditor}}" bindtap="closeEditor"></view>
+<view class="popup-editor {{showEditor ? 'popup-show' : ''}}" wx:if="{{showEditor}}">
+  <view class="popup-header">
+    <text class="popup-title">{{editMode ? '编辑日程' : '添加日程'}}</text>
+    <text class="popup-close" bindtap="closeEditor">✕</text>
+  </view>
+
+  <!-- 时间选择 -->
+  <view class="form-group">
+    <text class="form-label">⏰ 时间</text>
+    <picker mode="time" value="{{formTime}}" start="00:00" end="23:59" bindchange="onTimeChange">
+      <view class="form-picker">
+        <text>{{formTime}}</text>
+        <text class="picker-arrow">▾</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 事项内容 -->
+  <view class="form-group">
+    <text class="form-label">📝 事项 *</text>
+    <input
+      class="form-input"
+      placeholder="输入要做什么..."
+      value="{{formTitle}}"
+      maxlength="50"
+      bindinput="onTitleInput"
+      confirm-type="done"
+    />
+  </view>
+
+  <!-- 备注 -->
+  <view class="form-group">
+    <text class="form-label">💬 备注</text>
+    <textarea
+      class="form-textarea"
+      placeholder="添加备注信息（选填）"
+      value="{{formNote}}"
+      maxlength="200"
+      bindinput="onNoteInput"
+      auto-height
+    />
+  </view>
+
+  <!-- 分类标签 -->
+  <view class="form-group">
+    <text class="form-label">🏷️ 分类</text>
+    <view class="cat-options">
+      <view
+        class="cat-opt {{formCategory === item.key ? 'cat-opt-active' : ''}}"
+        style="--cat-color: {{item.color}}"
+        wx:for="{{categories}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="pickCategory"
+      >
+        <view class="cat-opt-dot" style="background: {{item.color}}"></view>
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 开关选项 -->
+  <view class="form-group form-switches">
+    <view class="switch-item" bindtap="toggleFormPin">
+      <text>📌 置顶</text>
+      <view class="switch-box {{formPinned ? 'switch-on' : ''}}">
+        <view class="switch-knob"></view>
+      </view>
+    </view>
+
+    <view class="switch-item" bindtap="toggleFormNotify">
+      <text>🔔 消息提醒</text>
+      <view class="switch-box {{formNotify ? 'switch-on' : ''}}">
+        <view class="switch-knob"></view>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 按钮 -->
+  <view class="form-actions">
+    <button class="btn-cancel" bindtap="closeEditor">取消</button>
+    <button class="btn-confirm" bindtap="saveSchedule">{{editMode ? '保存修改' : '确定添加'}}</button>
+  </view>
+</view>

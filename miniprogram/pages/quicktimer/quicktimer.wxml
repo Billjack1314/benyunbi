@@ -1,0 +1,136 @@
+<!-- 快捷计时页 - 预设计时器 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}" style="background: {{customBg}};">
+
+  <!-- 自定义文字水印 -->
+  <view class="watermark-text" wx:if="{{customText}}">{{customText}}</view>
+
+  <!-- ========== 未开始状态：预设列表 ========== -->
+  <block wx:if="{{!running && !paused && !finished}}">
+    <!-- 分类标签栏 -->
+    <scroll-view scroll-x class="category-bar" enable-flex>
+      <view
+        class="category-tag {{activeCategory === item.key ? 'cat-active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="key"
+        bindtap="switchCategory"
+        data-key="{{item.key}}"
+      >{{item.name}}</view>
+    </scroll-view>
+
+    <!-- 计时卡片网格 2列 -->
+    <view class="timer-grid">
+      <view
+        class="timer-card {{selectedId === item.id ? 'card-selected' : ''}}"
+        wx:for="{{filteredPresets}}"
+        wx:key="id"
+        bindtap="selectPreset"
+        data-id="{{item.id}}"
+      >
+        <view class="card-icon">{{item.icon}}</view>
+        <view class="card-name">{{item.name}}</view>
+        <view class="card-time">{{item.displayTime}}</view>
+      </view>
+    </view>
+
+    <!-- 空分类提示 -->
+    <view class="empty-cat" wx:if="{{filteredPresets.length === 0}}">
+      <text>该分类暂无预设</text>
+    </view>
+  </block>
+
+  <!-- ========== 计时中 / 暂停中 ========== -->
+  <block wx:if="{{running || paused || finished}}">
+    <view class="countdown-section">
+      <!-- 当前预设名 -->
+      <view class="cd-label">{{currentPreset.name}}</view>
+      
+      <!-- 圆环计时显示 -->
+      <view class="cd-circle-wrap">
+        <view class="cd-circle {{finished ? 'cd-finished' : ''}}">
+          <text class="cd-time">{{displayTime}}</text>
+          <text class="cd-status">{{finished ? '⏰ 时间到！' : paused ? '⏸ 已暂停' : '▶ 计时中'}}</text>
+        </view>
+        
+        <!-- 简易进度环 -->
+        <view class="cd-progress-ring" wx:if="{{!finished}}">
+          <view class="cd-ring-bg"></view>
+          <view class="cd-ring-fill" style="--progress:{{progress}}%;"></view>
+        </view>
+      </view>
+
+      <!-- 结束弹窗 -->
+      <view class="cd-finished-info" wx:if="{{finished}}">
+        <text class="finished-icon">🎉</text>
+        <text class="finished-text">计时完成！</text>
+      </view>
+
+      <!-- 控制按钮 -->
+      <view class="cd-controls">
+        <view class="cd-btn cd-reset" bindtap="resetTimer">
+          <text>↺ {{finished ? '返回' : '重置'}}</text>
+        </view>
+        <view class="cd-btn cd-start {{running && !paused ? 'cd-pause' : ''}}" bindtap="toggleTimer" wx:if="{{!finished}}">
+          <text>{{running && !paused ? '⏸ 暂停' : '▶ 开始'}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ========== 底部快速新建 ========== -->
+  <view class="custom-bar" wx:if="{{!running && !paused && !finished}}">
+    <view class="custom-row">
+      <input class="custom-input" placeholder="自定义标题（选填）" value="{{customName}}" bindinput="onCustomName" maxlength="10"/>
+      <view class="custom-time-row">
+        <input class="custom-num" type="number" placeholder="分钟" value="{{customMin}}" bindinput="onCustomMin"/>
+        <text class="custom-sep">:</text>
+        <input class="custom-num" type="number" placeholder="秒" value="{{customSec}}" bindinput="onCustomSec"/>
+        <view class="custom-go" bindtap="startCustom">▶</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== 个性化入口（可拖拽悬浮） ========== -->
+  <movable-area class="customize-area">
+    <movable-view class="customize-movable" direction="all" damping="40"
+      x="{{customizeX}}" y="{{customizeY}}"
+      bindchange="onCustomizeMove">
+      <view class="customize-fab customize-icon-only" bindtap="showCustomize">
+        <text>🎨</text>
+      </view>
+    </movable-view>
+  </movable-area>
+
+  <!-- ===== 个性化设置弹窗 ===== -->
+  <view class="popup-mask" wx:if="{{showCustomizePopup}}" bindtap="hideCustomize"></view>
+  <view class="popup-box {{showCustomizePopup ? 'popup-show' : ''}}">
+    <view class="popup-title">个性化设置</view>
+
+    <view class="popup-field">
+      <text class="field-label">选择背景</text>
+      <scroll-view scroll-x class="bg-scroll" enable-flex>
+        <view
+          class="bg-option {{customBgIndex === index ? 'bg-selected' : ''}}"
+          wx:for="{{bgPresets}}"
+          wx:key="index"
+          bindtap="pickBackground"
+          data-index="{{index}}"
+          data-bg="{{item.bg}}"
+        >
+          <view class="bg-preview" style="background: {{item.bg}};"></view>
+          <text class="bg-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="popup-field">
+      <text class="field-label">背景文字</text>
+      <input class="field-input" placeholder="选填" value="{{customText}}" bindinput="onCustomTextInput" maxlength="20"/>
+    </view>
+
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="resetCustomize">恢复默认</button>
+      <button class="popup-confirm" bindtap="saveCustomize">确定</button>
+    </view>
+  </view>
+
+</view>

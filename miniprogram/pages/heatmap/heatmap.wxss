@@ -1,0 +1,288 @@
+/* pages/heatmap/heatmap.wxss */
+.heatmap-page {
+  min-height: 100vh;
+  background: var(--bg-color, #f5f5f5);
+}
+
+.theme-dark.heatmap-page {
+  background: #1a1a2e;
+}
+
+/* 顶部占位 */
+.nav-spacer {
+  height: 150rpx;
+}
+
+/* 导航栏 */
+.hm-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 20rpx;
+  padding: 20rpx 28rpx;
+  background: linear-gradient(135deg, #2D8B7A, #1F6E5C);
+}
+
+.hm-nav-back {
+  display: flex;
+  align-items: center;
+  padding: 4rpx 12rpx;
+}
+
+.hm-nav-arrow {
+  font-size: 44rpx;
+  color: #fff;
+  line-height: 1;
+  font-weight: bold;
+}
+
+.hm-nav-text {
+  font-size: 26rpx;
+  color: #fff;
+  margin-left: -2rpx;
+}
+
+.hm-nav-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 头部统计 */
+.hm-stats {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, #2D8B7A, #1F6E5C);
+}
+
+.hm-year-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 20rpx;
+  background: rgba(255,255,255,0.15);
+  border-radius: 24rpx;
+  font-size: 24rpx;
+  color: #fff;
+}
+
+.hm-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  padding: 16rpx 0;
+  background: rgba(255,255,255,0.12);
+  border-radius: 12rpx;
+}
+
+.hm-stat-num {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.hm-stat-label {
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.75);
+  margin-top: 4rpx;
+}
+
+/* 月份标签 */
+.hm-months {
+  display: flex;
+}
+
+.hm-months-spacer {
+  width: 32rpx;
+  flex-shrink: 0;
+}
+
+.hm-months-row {
+  display: flex;
+  gap: 0;
+}
+
+.hm-month-label {
+  font-size: 18rpx;
+  color: #999;
+  width: 26rpx;
+  text-align: left;
+  flex-shrink: 0;
+}
+
+/* 滚动容器 */
+.hm-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.hm-grid-wrap {
+  padding: 20rpx 10rpx;
+  min-width: max-content;
+}
+
+/* 热力格子 */
+.hm-body {
+  display: flex;
+}
+
+.hm-weekdays {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding-right: 4rpx;
+  margin-top: 18rpx;
+}
+
+.hm-wd-label {
+  width: 32rpx;
+  height: 28rpx;
+  line-height: 28rpx;
+  font-size: 18rpx;
+  color: #999;
+  text-align: center;
+}
+
+.hm-cells-wrap {
+  overflow-x: auto;
+}
+
+.hm-cells {
+  display: flex;
+  gap: 4rpx;
+}
+
+.hm-week-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.hm-cell {
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 3rpx;
+  transition: transform 0.1s;
+}
+
+.hm-cell:active {
+  transform: scale(1.5);
+}
+
+/* 颜色等级 - GitHub 绿色系 */
+.hm-cell-l0 { background: #ebedf0; }
+.hm-cell-l1 { background: #9be9a8; }
+.hm-cell-l2 { background: #40c463; }
+.hm-cell-l3 { background: #30a14e; }
+.hm-cell-l4 { background: #216e39; }
+
+/* 深色模式下的颜色 */
+.theme-dark .hm-cell-l0 { background: #2a2a4a; }
+.theme-dark .hm-cell-l1 { background: #1e5030; }
+.theme-dark .hm-cell-l2 { background: #2d7a45; }
+.theme-dark .hm-cell-l3 { background: #389e55; }
+.theme-dark .hm-cell-l4 { background: #48c05f; }
+
+.hm-cell-invisible {
+  opacity: 0;
+}
+
+/* 图例 */
+.hm-legend {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  margin-top: 12rpx;
+  margin-left: 40rpx;
+}
+
+.hm-legend-text {
+  font-size: 18rpx;
+  color: #999;
+}
+
+/* 详情弹窗 */
+.hm-detail-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hm-detail-card {
+  width: 80%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 40rpx rgba(0,0,0,0.2);
+}
+
+.theme-dark .hm-detail-card {
+  background: #16213e;
+  color: #e0e0e0;
+}
+
+.hm-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.hm-detail-date {
+  font-size: 30rpx;
+  font-weight: bold;
+}
+
+.hm-detail-count {
+  font-size: 24rpx;
+  color: #2D8B7A;
+}
+
+.hm-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  max-height: 400rpx;
+  overflow-y: auto;
+}
+
+.hm-detail-todo {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #444;
+}
+
+.theme-dark .hm-detail-todo {
+  color: #ccc;
+}
+
+.hm-detail-hint,
+.hm-empty-hint {
+  font-size: 24rpx;
+  color: #999;
+  text-align: center;
+}
+
+/* 空状态 */
+.hm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 150rpx 0;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.hm-loading-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}

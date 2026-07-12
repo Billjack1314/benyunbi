@@ -1,0 +1,59 @@
+<!-- 成就徽章系统 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <view class="header">
+    <text class="header-title">🏆 成就徽章</text>
+    <text class="header-sub">已解锁 {{unlockedCount}} / {{totalCount}} 个成就</text>
+  </view>
+
+  <!-- 进度条 -->
+  <view class="progress-wrap">
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+    </view>
+    <text class="progress-text">{{progressPercent}}%</text>
+  </view>
+
+  <!-- 成就分类 -->
+  <view class="section" wx:for="{{achievementGroups}}" wx:key="group">
+    <view class="section-title">
+      <text class="section-icon">{{item.icon}}</text>
+      <text>{{item.name}}</text>
+      <text class="section-count">{{item.unlocked}}/{{item.total}}</text>
+    </view>
+    <view class="achievement-grid">
+      <view
+        wx:for="{{item.items}}"
+        wx:key="id"
+        class="achievement-card {{itemEarned ? 'earned' : ''}}"
+      >
+        <view class="achievement-icon">{{itemEarned ? item.icon : '🔒'}}</view>
+        <view class="achievement-name">{{item.name}}</view>
+        <view class="achievement-desc">{{item.desc}}</view>
+        <view class="achievement-progress" wx:if="{{!itemEarned}}">
+          <view class="mini-bar">
+            <view class="mini-fill" style="width: {{item.progress}}%"></view>
+          </view>
+          <text class="mini-text">{{item.current}}/{{item.target}}</text>
+        </view>
+        <text class="achievement-earned" wx:else>✅ {{item.earnedDate}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最新解锁 -->
+  <view class="section" wx:if="{{recentlyEarned.length}}">
+    <view class="section-title">
+      <text class="section-icon">🎉</text>
+      <text>最近解锁</text>
+    </view>
+    <view class="recent-list">
+      <view wx:for="{{recentlyEarned}}" wx:key="id" class="recent-item">
+        <text class="recent-icon">{{item.icon}}</text>
+        <view class="recent-info">
+          <text class="recent-name">{{item.name}}</text>
+          <text class="recent-date">{{item.earnedDate}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,39 @@
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+
+  <view class="error" wx:elif="{{error}}">
+    <text class="error-icon">😕</text>
+    <text class="error-text">{{error}}</text>
+  </view>
+
+  <view class="note-content" wx:else>
+    <view class="share-header">
+      <text class="share-badge">🌐 公开分享</text>
+      <view class="share-actions">
+        <text class="share-copy" bindtap="copyLink">📋 复制链接</text>
+      </view>
+    </view>
+    
+    <view class="note-card">
+      <view class="note-meta">
+        <text class="note-category">{{note.categoryLabel}}</text>
+        <text class="note-date">{{note.createdAtText}}</text>
+        <text class="note-views">👁 {{note.viewCount}}</text>
+      </view>
+      <view class="note-title">{{note.title || '无标题'}}</view>
+      <view class="note-tags" wx:if="{{note.tags && note.tags.length > 0}}">
+        <text class="note-tag" wx:for="{{note.tags}}" wx:key="*this">#{{item}}</text>
+      </view>
+      <view class="note-body">{{note.content || '暂无内容'}}</view>
+      <view class="note-images" wx:if="{{note.images && note.images.length > 0}}">
+        <image wx:for="{{note.images}}" wx:key="*this" src="{{item}}" mode="widthFix" class="note-img" />
+      </view>
+    </view>
+    
+    <view class="footer">
+      <text>由 奔云笔 分享</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,66 @@
+/* 旧笔记漫步 */
+.container { min-height: 100vh; background: #f8f9fa; padding: 20rpx; }
+
+.header { text-align: center; padding: 40rpx 0 30rpx; }
+.header-title { font-size: 40rpx; font-weight: bold; color: #333; display: block; }
+.header-sub { font-size: 26rpx; color: #999; margin-top: 8rpx; display: block; }
+
+.filter-bar { margin: 0 20rpx 24rpx; }
+.filter-label { font-size: 24rpx; color: #999; margin-bottom: 12rpx; display: block; }
+.filter-options { display: flex; gap: 12rpx; flex-wrap: wrap; }
+.filter-tag {
+  font-size: 24rpx; padding: 10rpx 20rpx;
+  background: #fff; color: #666; border-radius: 20rpx;
+  border: 1rpx solid #e0e0e0;
+}
+.filter-tag.active { background: #2D8B7A; color: #fff; border-color: #2D8B7A; }
+
+.review-card {
+  margin: 0 20rpx 30rpx; background: #fff; border-radius: 16rpx;
+  padding: 30rpx; box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.04);
+}
+.card-date { display: flex; align-items: center; gap: 10rpx; font-size: 24rpx; color: #999; margin-bottom: 16rpx; flex-wrap: wrap; }
+.date-icon { font-size: 22rpx; }
+.category-badge { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 10rpx; background: rgba(45,139,122,0.08); color: #2D8B7A; }
+.word-count { color: #bbb; }
+.card-title { font-size: 34rpx; font-weight: 700; color: #333; margin-bottom: 16rpx; }
+.card-content { font-size: 28rpx; color: #666; line-height: 1.8; margin-bottom: 16rpx; }
+.card-tags { display: flex; gap: 10rpx; flex-wrap: wrap; margin-bottom: 20rpx; }
+.card-tag { font-size: 22rpx; color: #2D8B7A; background: rgba(45,139,122,0.06); padding: 4rpx 14rpx; border-radius: 10rpx; }
+.card-actions { display: flex; gap: 16rpx; }
+.action-btn {
+  flex: 1; height: 72rpx; line-height: 72rpx; text-align: center;
+  background: #f5f5f5; color: #555; border-radius: 36rpx; font-size: 28rpx;
+}
+.action-btn.primary { background: #2D8B7A; color: #fff; }
+.action-btn:active { opacity: 0.8; }
+
+.empty-state { text-align: center; padding: 120rpx 40rpx; display: flex; flex-direction: column; align-items: center; gap: 16rpx; }
+.empty-icon { font-size: 80rpx; }
+.empty-text { font-size: 28rpx; color: #999; }
+.empty-sub { font-size: 24rpx; color: #ccc; }
+
+.stats-bar {
+  display: flex; margin: 0 20rpx 40rpx; background: #fff; border-radius: 16rpx;
+  padding: 30rpx; box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.04);
+}
+.stat-item { flex: 1; text-align: center; display: flex; flex-direction: column; gap: 6rpx; }
+.stat-num { font-size: 36rpx; font-weight: 700; color: #2D8B7A; }
+.stat-label { font-size: 22rpx; color: #999; }
+
+/* 暗色模式 */
+.theme-dark.container { background: #1a1a2e; }
+.theme-dark .header-title { color: #e0e0e0; }
+.theme-dark .header-sub { color: #888; }
+.theme-dark .filter-tag { background: #16213e; color: #aaa; border-color: rgba(255,255,255,0.08); }
+.theme-dark .filter-tag.active { background: #2D8B7A; color: #fff; }
+.theme-dark .review-card { background: #16213e; box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.3); }
+.theme-dark .card-title { color: #e0e0e0; }
+.theme-dark .card-content { color: #aaa; }
+.theme-dark .card-date { color: #888; }
+.theme-dark .action-btn { background: rgba(255,255,255,0.06); color: #aaa; }
+.theme-dark .action-btn.primary { background: #2D8B7A; color: #fff; }
+.theme-dark .stats-bar { background: #16213e; box-shadow: 0 2rpx 16rpx rgba(0,0,0,0.3); }
+.theme-dark .stat-label { color: #888; }
+.theme-dark .empty-text { color: #888; }
+.theme-dark .empty-sub { color: #666; }

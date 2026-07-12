@@ -1,0 +1,767 @@
+<!-- 笔记编辑页（使用原生 editor 组件） -->
+<!-- Android/鸿蒙兼容：不使用 overflow:hidden 避免页面截断 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}} {{focusMode ? 'focus-container' : ''}} {{eyeCareMode ? 'eye-care-container' : ''}}" style="height: {{keyboardHeight > 0 ? (screenHeight - keyboardHeight) : screenHeight}}px;">
+
+  <!-- 第一行：返回 / 标题 / 保存 -->
+  <view class="toolbar-inline" wx:if="{{!focusMode}}">
+    <view class="toolbar-left" bindtap="goBack">
+      <text class="back-icon">‹</text>
+      <text>返回</text>
+    </view>
+    <view class="toolbar-title">{{isEdit ? '编辑笔记' : '新建笔记'}}</view>
+    <view class="toolbar-right" bindtap="toggleEditStar" wx:if="{{isEdit}}">
+      <text>{{starred ? '★' : '☆'}}</text>
+    </view>
+    <view class="toolbar-right" bindtap="togglePinned" wx:if="{{isEdit}}">
+      <text style="color:{{isPinned ? '#F39C12' : '#999'}}">📌</text>
+    </view>
+    <view class="toolbar-right" bindtap="saveNote">
+      <text>保存</text>
+    </view>
+  </view>
+
+
+  <!-- 第二行：分类标签（可横向滑动） -->
+  <view class="category-section" wx:if="{{!focusMode}}">
+    <view class="category-list">
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="category-item {{category === item.key ? 'category-active' : ''}}"
+        style="--cat-color: {{item.color}}"
+        bindtap="selectCategory"
+        data-category="{{item.key}}"
+      >
+        <text>{{item.label}}</text>
+      </view>
+      <block wx:for="{{customCategories}}" wx:key="key">
+        <view
+          class="category-item {{category === item.key ? 'category-active' : ''}}"
+          style="--cat-color: #8E44AD"
+          bindtap="selectCustomCategory"
+          data-category="{{item.key}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </block>
+      <view class="category-item category-add" bindtap="toggleCustomCat">
+        <text>{{showCustomCat ? '✕' : '+ 标签'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义分类添加面板 -->
+  <view class="custom-cat-panel" wx:if="{{showCustomCat}}">
+    <view class="custom-cat-input-row">
+      <input
+        class="custom-cat-input"
+        placeholder="输入新分类名称"
+        value="{{newCatName}}"
+        bindinput="onNewCatInput"
+        maxlength="20"
+        adjust-position="{{false}}"
+      />
+      <view class="custom-cat-btn" bindtap="addCustomCategory">添加</view>
+    </view>
+    <view class="custom-cat-list" wx:if="{{customCategories.length > 0}}">
+      <view wx:for="{{customCategories}}" wx:key="key" class="custom-cat-item">
+        <text>{{item.label}}</text>
+        <text class="custom-cat-del" bindtap="removeCustomCategory" data-key="{{item.key}}">✕</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷短语面板（置顶，分类标签下方） -->
+  <view class="snippet-panel snippet-panel-top" wx:if="{{showSnippetPanel}}">
+    <view class="snippet-panel-header">
+      <text>📋 快捷短语</text>
+      <text class="snippet-hint">点击插入到光标位置</text>
+    </view>
+    <scroll-view scroll-y class="snippet-list" style="max-height:300rpx;">
+      <view
+        wx:for="{{snippets}}"
+        wx:key="id"
+        class="snippet-item"
+        bindtap="insertSnippet"
+        data-snippet="{{item}}"
+      >
+        <text class="snippet-item-label">{{item.label}}</text>
+        <text class="snippet-item-preview">{{item.content.slice(0,40)}}...</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 标题输入 -->
+  <view class="input-group">
+    <input
+      class="title-input"
+      placeholder="请输入标题"
+      value="{{title}}"
+      bindinput="onTitleInput"
+      maxlength="100"
+      placeholder-class="placeholder"
+      adjust-position="{{false}}"
+    />
+  </view>
+
+  <!-- ===== 编辑器区域（核心内容区，置顶） ===== -->
+  <view class="editor-wrapper">
+    <editor
+      id="noteEditor"
+      class="note-editor"
+      placeholder="开始记录笔记..."
+      show-img-size
+      show-img-toolbar
+      show-img-resize
+      adjust-position="{{false}}"
+      bindstatuschange="onEditorStatusChange"
+      bindready="onEditorReady"
+      bindfocus="onEditorFocus"
+      bindblur="onEditorBlur"
+      bindinput="onEditorInput"
+      bindkeyboardheightchange="onKeyboardHeightChange"
+    />
+  </view>
+
+  <!-- 上传状态 -->
+  <view class="upload-status" wx:if="{{uploading}}">
+    <text>上传中...</text>
+  </view>
+
+  <!-- 文件附件区 -->
+  <view class="attachment-list" wx:if="{{attachments.length > 0}}">
+    <view class="attachment-item {{item.type === 'video' ? 'attachment-video' : ''}}" wx:for="{{attachments}}" wx:key="fileID">
+      <view class="attachment-info" bindtap="{{item.type === 'video' ? 'previewVideoAttachment' : 'openAttachment'}}" data-file="{{item}}" data-index="{{index}}">
+        <text class="attachment-icon" wx:if="{{item.type === 'video'}}">🎬</text>
+        <text class="attachment-icon" wx:else>📄</text>
+        <view class="attachment-detail">
+          <text class="attachment-name">{{item.name}}</text>
+          <text class="attachment-meta" wx:if="{{item.type === 'video'}}">{{item.sizeStr || ''}}{{item.duration > 0 ? ' · ' + item.duration + 's' : ''}}</text>
+          <text class="attachment-meta" wx:else>{{item.sizeStr || ''}}</text>
+        </view>
+      </view>
+      <view class="attachment-del" catchtap="deleteAttachment" data-index="{{index}}"><text>✕</text></view>
+    </view>
+  </view>
+
+  <!-- 标签区域 -->
+  <view class="tag-section">
+    <view class="tag-list" wx:if="{{tags.length > 0}}">
+      <view class="tag-item" wx:for="{{tags}}" wx:key="*this">
+        <text>#{{item}}</text>
+        <text class="tag-del" catchtap="removeTag" data-tag="{{item}}">✕</text>
+      </view>
+    </view>
+    <view class="tag-add-row">
+      <view class="tag-add-btn" bindtap="toggleTagInput">
+        <text>{{showTagInput ? '✕ 关闭' : '+ 添加标签'}}</text>
+      </view>
+      <view class="tag-common" wx:if="{{showTagInput}}">
+        <text class="tag-common-label">常用：</text>
+        <text class="tag-common-item" wx:for="{{commonTags}}" wx:key="*this" bindtap="addTag" data-tag="{{item}}">#{{item}}</text>
+      </view>
+    </view>
+    <view class="tag-input-row" wx:if="{{showTagInput}}">
+      <input class="tag-input" placeholder="输入新标签名" value="{{tagInput}}" bindinput="onTagInput" maxlength="20" adjust-position="{{false}}" />
+      <view class="tag-confirm-btn" bindtap="addTag"><text>添加</text></view>
+    </view>
+  </view>
+
+  <!-- 笔记关联（增强版：搜索面板 + 反向链接） -->
+  <view class="link-section">
+    <!-- 已关联的笔记（可点击跳转） -->
+    <view class="link-row" wx:if="{{linkedNoteId}}" bindtap="goToLinkedNote">
+      <text class="link-icon">🔗</text>
+      <view class="link-info">
+        <text class="link-text">关联笔记：{{linkedNoteTitle}}</text>
+        <text class="link-hint">点击查看</text>
+      </view>
+      <text class="link-remove" catchtap="unlinkNote">✕</text>
+    </view>
+    
+    <!-- 反向链接 -->
+    <view class="backlink-row" wx:if="{{backlinks.length > 0}}">
+      <text class="link-icon">↩️</text>
+      <scroll-view scroll-x class="backlink-scroll">
+        <block wx:for="{{backlinks}}" wx:key="_id">
+          <view class="backlink-item" data-id="{{item._id}}" data-title="{{item.title}}" catchtap="openBacklink">
+            <text>{{item.title}}</text>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+
+    <!-- 添加关联按钮 -->
+    <view class="link-add-btn" bindtap="linkNote" wx:if="{{!linkedNoteId}}">
+      <text>🔗 关联其他笔记</text>
+    </view>
+
+    <!-- 关联搜索面板弹窗 -->
+    <view class="link-picker-mask" wx:if="{{showLinkPicker}}" bindtap="closeLinkPicker">
+      <view class="link-picker" catchtap="">
+        <view class="lp-header">
+          <text class="lp-title">🔗 选择要关联的笔记</text>
+          <text class="lp-close" bindtap="closeLinkPicker">✕</text>
+        </view>
+        <input 
+          class="lp-search" placeholder="搜索笔记标题..." value="{{linkSearchKeyword}}"
+          bindinput="onLinkSearchInput" adjust-position="{{false}}"
+          focus="{{showLinkPicker}}"
+        />
+        <scroll-view scroll-y class="lp-list">
+          <view wx:for="{{linkCandidates}}" wx:key="_id" class="lp-item" data-note="{{item}}" bindtap="selectLinkedNote">
+            <text class="lp-item-title">{{item.title || '无标题'}}</text>
+            <text class="lp-item-cat">{{item.category || 'other'}}</text>
+          </view>
+          <view wx-if="{{linkCandidates.length === 0 && !linkSearchKeyword}}" class="lp-empty">
+            <text>暂无笔记可关联</text>
+          </view>
+          <view wx-if="{{linkCandidates.length === 0 && linkSearchKeyword}}" class="lp-empty">
+            <text>未找到匹配的笔记</text>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 查找替换面板 -->
+  <view class="search-panel" wx:if="{{showSearchPanel}}">
+    <view class="sr-header">
+      <text class="sr-title">查找替换</text>
+      <view class="sr-close" bindtap="toggleSearchPanel">✕</view>
+    </view>
+    <view class="sr-row">
+      <input class="sr-input" placeholder="查找关键词" value="{{searchKeyword}}" bindinput="onSearchInput" adjust-position="{{false}}" />
+      <view class="sr-btn" bindtap="doSearch">查找</view>
+    </view>
+    <view class="sr-row" wx:if="{{searchMatchCount > 0}}">
+      <input class="sr-input" placeholder="替换为（可选）" value="{{replaceKeyword}}" bindinput="onReplaceInput" adjust-position="{{false}}" />
+      <view class="sr-btn sr-btn-replace" bindtap="replaceAll">全部替换</view>
+    </view>
+    <view class="sr-info" wx:if="{{searchMatchCount > 0}}">找到 {{searchMatchCount}} 处匹配</view>
+  </view>
+
+  <!-- 写作计时器浮动面板 -->
+  <view class="timer-float" wx:if="{{showTimerPanel}}">
+    <view class="timer-display">{{timerDisplay}}</view>
+    <view class="timer-presets">
+      <view wx:for="{{timerPresets}}" wx:key="*this" class="timer-preset {{timerPresetIdx === index ? 'timer-preset-on' : ''}}" bindtap="selectTimerPreset" data-idx="{{index}}">{{item}}'</view>
+    </view>
+    <view class="timer-btns">
+      <view class="timer-btn timer-start" bindtap="startTimer" wx:if="{{!timerRunning}}">▶ 开始</view>
+      <view class="timer-btn timer-pause" bindtap="stopTimer" wx:if="{{timerRunning}}">⏸ 暂停</view>
+      <view class="timer-btn timer-reset" bindtap="resetTimer">↺ 重置</view>
+      <view class="timer-btn timer-close" bindtap="toggleTimerPanel">✕</view>
+    </view>
+  </view>
+
+  <!-- 字数目标面板 -->
+  <view class="goal-panel" wx:if="{{showWordGoalPanel}}">
+    <view class="goal-header">
+      <text>🎯 设定字数目标</text>
+      <text class="goal-close" bindtap="toggleWordGoalPanel">✕</text>
+    </view>
+    <view class="goal-quick">
+      <view class="goal-tag" bindtap="setWordGoal100">100字</view>
+      <view class="goal-tag" bindtap="setWordGoal500">500字</view>
+      <view class="goal-tag" bindtap="setWordGoal1000">1000字</view>
+      <view class="goal-tag" bindtap="setWordGoal2000">2000字</view>
+    </view>
+    <view class="goal-custom">
+      <input class="goal-input" type="number" value="{{wordGoal}}" bindinput="onGoalInput" placeholder="自定义字数" adjust-position="{{false}}" />
+      <view class="goal-set-btn" bindtap="setCustomGoal">设定</view>
+    </view>
+  </view>
+
+  <!-- 专注模式指示条（增强版） -->
+  <view class="focus-bar" wx:if="{{focusMode}}" bindtap="toggleFocusMode">
+    <text class="focus-emoji">🌙</text>
+    <text class="focus-text">专注模式中 · {{charCount}}字</text>
+    <text class="focus-hint">点此退出</text>
+  </view>
+
+  <!-- ===== 底部紧凑工具栏（参考第二张图风格） ===== -->
+  <view class="bottom-toolbar" wx:if="{{!showHandwriting && !focusMode}}" style="bottom: {{keyboardHeight > 0 ? (keyboardHeight + 'px') : '100rpx'}};">
+    <!-- 第一行：常用格式 + 更多按钮 -->
+    <view class="bt-main-row">
+      <view class="bt-item {{formats.bold ? 'bt-active' : ''}}" bindtap="onEditorAction" data-action="bold">
+        <text class="bt-icon bt-bold">B</text><text class="bt-label">加粗</text>
+      </view>
+      <view class="bt-item {{formats.italic ? 'bt-active bt-italic' : ''}}" bindtap="onEditorAction" data-action="italic">
+        <text class="bt-icon bt-italic">I</text><text class="bt-label">斜体</text>
+      </view>
+      <view class="bt-item {{formats.underline ? 'bt-active bt-ul' : ''}}" bindtap="onEditorAction" data-action="underline">
+        <text class="bt-icon bt-ul">U</text><text class="bt-label">下划线</text>
+      </view>
+      <view class="bt-item {{formats.strike ? 'bt-active' : ''}}" bindtap="onEditorAction" data-action="strike">
+        <text class="bt-icon">S̶</text><text class="bt-label">删除线</text>
+      </view>
+
+      <!-- ➕ 更多按钮（弹出面板） -->
+      <view class="bt-item bt-more {{showMorePanel ? 'bt-more-active' : ''}}" bindtap="toggleMorePanel">
+        <text class="bt-plus-icon">＋</text>
+        <text class="bt-label">更多</text>
+      </view>
+
+      <!-- 分隔 -->
+      <view class="bt-gap"></view>
+
+      <view class="bt-item" bindtap="insertEditorImage">
+        <text class="bt-emoji">🖼</text><text class="bt-label">图片</text>
+      </view>
+      <view class="bt-item" catchtap="toggleEmojiPanelInMore">
+        <text class="bt-emoji">😊</text><text class="bt-label">表情</text>
+      </view>
+
+      <view class="bt-item" bindtap="undoAction">
+        <text class="bt-icon">↩</text><text class="bt-label">撤销</text>
+      </view>
+      <view class="bt-item" bindtap="redoAction">
+        <text class="bt-icon">↪</text><text class="bt-label">重做</text>
+      </view>
+
+      <view class="bt-gap"></view>
+
+      <view class="bt-item" catchtap="insertCurrentTime">
+        <text class="bt-emoji">🕐</text><text class="bt-label">时间</text>
+      </view>
+    </view>
+
+    <!-- 第二行：模板快捷入口 -->
+    <view class="bt-template-row">
+      <view class="bt-tpl-item" wx:for="{{noteTemplates}}" wx:key="name" catchtap="insertTemplate" data-tpl="{{item}}">
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== ➕ 更多功能弹出面板（从底部滑出） ===== -->
+  <view class="more-mask" wx:if="{{showMorePanel}}" bindtap="toggleMorePanel"></view>
+  <view class="more-panel {{showMorePanel ? 'more-show' : ''}}">
+    <view class="more-panel-header">
+      <text class="more-title">更多工具</text>
+      <text class="more-close" bindtap="toggleMorePanel">✕</text>
+    </view>
+    <scroll-view scroll-y class="more-grid" enable-flex>
+      <!-- 格式化 -->
+      <view class="more-group-title">文字格式</view>
+      <view class="more-row">
+        <view class="more-item {{formats.header === 1 ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="header" data-value="1">
+          <text class="more-icon">H₁</text><text>标题1</text>
+        </view>
+        <view class="more-item" bindtap="onEditorAction" data-action="clear">
+          <text class="more-icon">✖</text><text>清除格式</text>
+        </view>
+      </view>
+
+      <!-- 段落样式 -->
+      <view class="more-group-title">段落样式</view>
+      <view class="more-row">
+        <view class="more-item {{formats.align === 'left' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="align" data-value="left">
+          <text class="more-icon">≡</text><text>左对齐</text>
+        </view>
+        <view class="more-item {{formats.align === 'center' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="align" data-value="center">
+          <text class="more-icon">☰</text><text>居中</text>
+        </view>
+        <view class="more-item {{formats.align === 'right' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="align" data-value="right">
+          <text class="more-icon">☷</text><text>右对齐</text>
+        </view>
+        <view class="more-item {{formats.align === 'justify' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="align" data-value="justify">
+          <text class="more-icon">☰</text><text>两端对齐</text>
+        </view>
+      </view>
+
+      <!-- 列表 -->
+      <view class="more-group-title">列表</view>
+      <view class="more-row">
+        <view class="more-item {{formats.list === 'bullet' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="list" data-value="bullet">
+          <text class="more-icon">•</text><text>无序列表</text>
+        </view>
+        <view class="more-item {{formats.list === 'ordered' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="list" data-value="ordered">
+          <text class="more-icon">1.</text><text>有序列表</text>
+        </view>
+        <view class="more-item {{formats.list === 'check' ? 'more-active' : ''}}" bindtap="onEditorAction" data-action="list" data-value="check">
+          <text class="more-icon">☑</text><text>待办清单</text>
+        </view>
+        <view class="more-item" bindtap="onEditorAction" data-action="divider">
+          <text class="more-icon">—</text><text>分割线</text>
+        </view>
+        <view class="more-item" bindtap="onEditorAction" data-action="indent" data-value="+1">
+          <text class="more-icon">⤢</text><text>增加缩进</text>
+        </view>
+        <view class="more-item" bindtap="onEditorAction" data-action="indent" data-value="-1">
+          <text class="more-icon">⤡</text><text>减少缩进</text>
+        </view>
+      </view>
+
+      <!-- 颜色与字号 -->
+      <view class="more-group-title">颜色与字号</view>
+      <view class="more-row">
+        <view class="more-item" bindtap="toggleColorPanelInMore" style="position:relative;">
+          <text class="more-icon" style="color:{{currentColor||'#333'}};font-weight:bold;">A</text><text>文字颜色</text>
+        </view>
+        <view class="more-item" bindtap="toggleBgColorPanelInMore" style="position:relative;">
+          <text class="more-icon" style="background:{{currentBgColor||'transparent'}};padding:0 4rpx;border-radius:4rpx;">🖌</text><text>高亮背景</text>
+        </view>
+        <view class="more-item" bindtap="toggleFontSizePanelInMore" style="position:relative;">
+          <text class="more-icon">T</text><text>字号</text>
+        </view>
+        <view class="more-item" bindtap="toggleLineHeightPanelInMore" style="position:relative;">
+          <text class="more-icon">≡</text><text>行高</text>
+        </view>
+      </view>
+
+      <!-- 面板内嵌的颜色/字号选择器 -->
+      <view class="more-inline-picker" wx:if="{{showColorPicker}}">
+        <view
+          wx:for="{{colorOptions}}"
+          wx:key="*this"
+          class="mi-color-dot"
+          style="background:{{item}};"
+          data-color="{{item}}"
+          bindtap="pickColor"
+        ></view>
+      </view>
+      <view class="more-inline-picker" wx:if="{{showBgColorPicker}}">
+        <view
+          wx:for="{{bgColorOptions}}"
+          wx:key="*this"
+          class="mi-color-dot {{item==='transparent'?'dot-transparent':''}}"
+          style="background:{{item}};border:{{item==='transparent'?'1rpx dashed #ccc':'none'}};"
+          data-color="{{item}}"
+          bindtap="pickBgColor"
+        ></view>
+      </view>
+      <view class="more-inline-picker" wx:if="{{showFontSizePicker}}">
+        <view
+          wx:for="{{fontSizeOptions}}"
+          wx:key="*this"
+          class="mi-size-item {{formats.fontSize===item+'px'?'mi-active':''}}"
+          data-size="{{item}}"
+          bindtap="pickFontSize"
+        ><text>{{item}}px</text></view>
+      </view>
+      <view class="more-inline-picker" wx:if="{{showLineHeightPicker}}">
+        <view
+          wx:for="{{lineHeightOptions}}"
+          wx:key="*this"
+          class="mi-size-item"
+          data-lh="{{item}}"
+          bindtap="pickLineHeight"
+        ><text>{{item}}</text></view>
+      </view>
+
+      <!-- 扩展工具 -->
+      <view class="more-group-title">扩展工具</view>
+      <view class="more-row">
+        <view class="more-item" bindtap="toggleSearchPanel">
+          <text class="more-emoji">🔍</text><text>查找替换</text>
+        </view>
+        <view class="more-item" bindtap="saveShareCard">
+          <text class="more-emoji">💾</text><text>保存图片</text>
+        </view>
+        <view class="more-item" bindtap="copyAllContent">
+          <text class="more-emoji">📋</text><text>复制全文</text>
+        </view>
+        <view class="more-item" bindtap="toggleTimerPanel">
+          <text class="more-emoji">⏱</text><text>写作计时</text>
+        </view>
+        <view class="more-item" bindtap="toggleWordGoalPanel">
+          <text class="more-emoji">🎯</text><text>字数目标</text>
+        </view>
+        <view class="more-item {{focusMode ? 'more-active' : ''}}" bindtap="toggleFocusMode">
+          <text class="more-emoji">🌙</text><text>专注模式</text>
+        </view>
+        <view class="more-item" bindtap="exportAsImage">
+          <text class="more-emoji">📤</text><text>导出长图</text>
+        </view>
+        <view class="more-item" bindtap="insertSuperscript">
+          <text class="more-icon">x²</text><text>上标</text>
+        </view>
+        <view class="more-item" bindtap="insertSubscript">
+          <text class="more-icon">x₂</text><text>下标</text>
+        </view>
+        <view class="more-item {{eyeCareMode ? 'more-active' : ''}}" bindtap="toggleEyeCareMode">
+          <text class="more-emoji">{{eyeCareMode ? '☀️' : '🕶️'}}</text><text>护眼模式</text>
+        </view>
+        <view class="more-item" bindtap="previewMarkdown">
+          <text class="more-icon">📖</text><text>MD预览</text>
+        </view>
+        <view class="more-item" bindtap="pasteFromClipboard">
+          <text class="more-emoji">📋</text><text>粘贴板</text>
+        </view>
+        <view class="more-item {{theme === 'dark' ? 'more-active' : ''}}" bindtap="toggleDarkMode">
+          <text class="more-emoji">🌙</text><text>暗色模式</text>
+        </view>
+        <view class="more-item" bindtap="exportAsText">
+          <text class="more-emoji">📄</text><text>导出文本</text>
+        </view>
+        <view class="more-item" bindtap="createPublicShare">
+          <text class="more-emoji">🌐</text><text>公开分享</text>
+        </view>
+      </view>
+
+      <!-- 写作灵感面板 -->
+      <view class="prompt-panel" wx:if="{{showPromptPanel}}">
+        <view class="prompt-card">
+          <text class="prompt-icon">✍️</text>
+          <text class="prompt-text">{{currentPrompt}}</text>
+        </view>
+        <view class="prompt-actions">
+          <view class="prompt-btn prompt-refresh" bindtap="showRandomPrompt"><text>🔄 换一个</text></view>
+          <view class="prompt-btn prompt-insert" bindtap="insertPrompt"><text>📝 插入正文</text></view>
+          <view class="prompt-btn prompt-close" bindtap="togglePromptPanel"><text>✕ 关闭</text></view>
+        </view>
+      </view>
+
+      <!-- 原扩展工具 -->
+      <view class="more-group-title">更多工具</view>
+      <view class="more-row">
+        <view class="more-item {{showSnippetPanel ? 'more-active' : ''}}" bindtap="toggleSnippetPanel">
+          <text class="more-emoji">📋</text><text>快捷短语</text>
+        </view>
+        <view class="more-item {{showPromptPanel ? 'more-active' : ''}}" bindtap="togglePromptPanel">
+          <text class="more-emoji">💡</text><text>写作灵感</text>
+        </view>
+        <view class="more-item" bindtap="openMindmap">
+          <text class="more-emoji">🧠</text><text>思维导图</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 表情选择面板（在更多面板内或独立显示） -->
+  <view class="emoji-popover" wx:if="{{showEmojiPicker && !showMorePanel}}" catchtouchmove>
+    <view class="emoji-scroll">
+      <view
+        wx:for="{{commonEmojis}}"
+        wx:key="*this"
+        class="emoji-item"
+        catchtap="insertEmoji"
+        data-emoji="{{item}}"
+      >{{item}}</view>
+    </view>
+  </view>
+  <!-- 在更多面板内的表情面板 -->
+  <view class="more-inline-emoji" wx:if="{{showEmojiPicker && showMorePanel}}">
+    <scroll-view scroll-x class="emoji-scroll-inline">
+      <view
+        wx:for="{{commonEmojis.slice(0, 40)}}"
+        wx:key="*this"
+        class="emoji-item-sm"
+        catchtap="insertEmoji"
+        data-emoji="{{item}}"
+      >{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 写作灵感面板 -->
+  <view class="prompt-panel" wx:if="{{showPromptPanel}}">
+    <view class="prompt-panel-header">
+      <text>💡 写作灵感</text>
+      <text class="prompt-hint">点击插入到编辑器</text>
+    </view>
+    <!-- 分类标签 -->
+    <scroll-view scroll-x class="prompt-cats">
+      <view
+        wx:for="{{promptCategories}}"
+        wx:key="key"
+        class="prompt-cat {{promptCat === item.key ? 'prompt-cat-active' : ''}}"
+        bindtap="filterPrompts"
+        data-cat="{{item.key}}"
+      >{{item.icon}} {{item.label}}</view>
+    </scroll-view>
+    <!-- 当前提示 -->
+    <view class="prompt-current">
+      <view class="prompt-card">
+        <text class="prompt-card-text">「{{currentPrompt.text}}」</text>
+        <view class="prompt-card-actions">
+          <view class="prompt-action" bindtap="insertPrompt">
+            <text>📝 插入</text>
+          </view>
+          <view class="prompt-action-secondary" bindtap="nextPrompt">
+            <text>🔄 换一个</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <!-- 更多提示列表 -->
+    <view class="prompt-list-title">更多灵感</view>
+    <scroll-view scroll-y class="prompt-list" style="max-height:300rpx;">
+      <view
+        wx:for="{{filteredPrompts}}"
+        wx:key="id"
+        class="prompt-item {{item.id === currentPrompt.id ? 'prompt-item-active' : ''}}"
+        bindtap="selectPrompt"
+        data-prompt="{{item}}"
+      >
+        <text class="prompt-item-cat">{{item.categoryText}}</text>
+        <text class="prompt-item-text">{{item.text}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+
+  <!-- ===== 手写笔记面板（全屏Canvas） ===== -->
+  <view class="handwriting-panel {{showHandwriting ? '' : 'hw-hidden'}}" catchtouchmove="preventMove">
+    <view class="hw-toolbar">
+      <view class="hw-toolbar-left">
+        <view class="hw-btn hw-btn-close" bindtap="toggleHandwriting">
+          <text>✕ 关闭</text>
+        </view>
+      </view>
+      <view class="hw-toolbar-center">
+        <view class="hw-tool-btn {{hwMode === 'pen' ? 'hw-active' : ''}}" bindtap="setHwMode" data-mode="pen">
+          <text>✏️ 画笔</text>
+        </view>
+        <view class="hw-tool-btn {{hwMode === 'eraser' ? 'hw-active' : ''}}" bindtap="setHwMode" data-mode="eraser">
+          <text>🧹 橡皮</text>
+        </view>
+        <view class="hw-tool-btn hw-btn-clear-one" bindtap="hwClear">
+          <text>🗑 清空</text>
+        </view>
+      </view>
+      <view class="hw-toolbar-right">
+        <view class="hw-btn" bindtap="hwUndo"><text>↩</text></view>
+        <view class="hw-btn" bindtap="hwClear">
+          <text>🗑</text>
+        </view>
+        <view class="hw-btn hw-btn-save" bindtap="hwSaveToNote">
+          <text>💾 存入笔记</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="hw-options-bar">
+      <!-- 画笔类型选择（仅画笔模式显示） -->
+      <view class="hw-pen-types" wx:if="{{hwMode === 'pen'}}">
+        <view
+          wx:for="{{hwPenTypes}}"
+          wx:key="id"
+          class="hw-pen-type-btn {{hwPenType === item.id ? 'hw-pen-type-active' : ''}}"
+          bindtap="setHwPenType"
+          data-type="{{item.id}}"
+        >{{item.name}}</view>
+      </view>
+      <!-- 颜色选择（仅画笔模式显示） -->
+      <view class="hw-colors" wx:if="{{hwMode === 'pen'}}">
+        <view
+          wx:for="{{hwColors}}"
+          wx:key="*this"
+          class="hw-color-dot {{hwColor === item ? 'hw-color-active' : ''}}"
+          style="background: {{item}}"
+          bindtap="setHwColor"
+          data-color="{{item}}"
+        ></view>
+      </view>
+      <!-- 大小选择：画笔用 hwSizes，橡皮用 hwEraserSizes -->
+      <view class="hw-sizes">
+        <block wx:if="{{hwMode === 'pen'}}">
+          <view
+            wx:for="{{hwSizes}}"
+            wx:key="*this"
+            class="hw-size-btn {{hwSize === item ? 'hw-size-active' : ''}}"
+            bindtap="setHwSize"
+            data-size="{{item}}"
+          >
+            <view class="hw-size-preview" style="width: {{item * 1.5}}rpx; height: {{item * 1.5}}rpx; border-radius: 50%; background: {{hwColor}};"></view>
+          </view>
+        </block>
+        <block wx:else>
+          <view
+            wx:for="{{hwEraserSizes}}"
+            wx:key="*this"
+            class="hw-size-btn {{hwEraserSize === item ? 'hw-size-active' : ''}}"
+            bindtap="setHwEraserSize"
+            data-size="{{item}}"
+          >
+            <view class="hw-size-preview" style="width: {{item * 0.5 + 8}}rpx; height: {{item * 0.5 + 8}}rpx; border-radius: 50%; background: #999; opacity: 0.4;"></view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <scroll-view
+      class="hw-canvas-wrap"
+      scroll-y
+      bindscroll="onHwScroll"
+      enhanced="{{false}}"
+      show-scrollbar="{{false}}"
+    >
+      <canvas
+        type="2d"
+        id="handwriteCanvas"
+        class="hw-canvas"
+        catchtouchstart="hwTouchStart"
+        catchtouchmove="hwTouchMove"
+        catchtouchend="hwTouchEnd"
+        catchtouchcancel="hwTouchEnd"
+      ></canvas>
+    </scroll-view>
+  </view>
+
+  <!-- ===== Markdown 预览面板（全屏覆盖） ===== -->
+  <view class="md-preview-mask" wx:if="{{showMdPreview}}" bindtap="closeMdPreview"></view>
+  <view class="md-preview-panel {{showMdPreview ? 'md-show' : ''}}">
+    <view class="md-preview-header">
+      <text class="md-preview-title">📖 Markdown 预览</text>
+      <text class="md-preview-close" bindtap="closeMdPreview">✕</text>
+    </view>
+    <scroll-view scroll-y class="md-preview-content">
+      <rich-text nodes="{{mdPreviewHtml}}" wx:if="{{mdPreviewHtml}}"></rich-text>
+    </scroll-view>
+  </view>
+
+  <!-- ===== 视频播放器浮层 ===== -->
+  <view class="video-player-overlay" wx:if="{{_showVideoPlayer}}" catchtap="closeVideoPlayer">
+    <video
+      src="{{_videoSrc}}"
+      class="video-player"
+      controls
+      autoplay
+      object-fit="contain"
+      show-fullscreen-btn
+      show-play-btn
+      show-center-play-btn
+      enable-progress-gesture
+      catchtap
+    ></video>
+    <view class="video-player-close" catchtap="closeVideoPlayer">
+      <text>✕ 关闭</text>
+    </view>
+  </view>
+
+  <!-- 底部字数统计栏 -->
+  <view class="bottom-bar" wx:if="{{!focusMode}}" style="bottom: {{keyboardHeight > 0 ? (keyboardHeight + 'px') : '0'}};">
+    <view class="bottom-bar-left">
+      <view class="stats-main" bindtap="toggleDetailStats">
+        <text class="char-count">{{charCount}}字 · 约{{readTime}}分钟阅读</text>
+        <text class="stats-toggle-icon">{{showDetailStats ? '▼' : '▶'}}</text>
+      </view>
+      <!-- 详细统计（可折叠） -->
+      <view class="stats-detail" wx:if="{{showDetailStats && charCount > 0}}">
+        <text class="stat-detail-item">段落数 {{paragraphCount}}</text>
+        <text class="stat-detail-sep">|</text>
+        <text class="stat-detail-item">行数 {{lineCount}}</text>
+        <text class="stat-detail-sep">|</text>
+        <text class="stat-detail-item">不含空格 {{noSpaceCharCount}}字</text>
+      </view>
+      <view class="stats-row" wx:if="{{todayWordCount > 0 || writingStreak > 0}}">
+        <text class="stats-item" wx:if="{{todayWordCount > 0}}">📝 今日{{todayWordCount}}字</text>
+        <text class="stats-item" wx:if="{{writingStreak > 0}}">🔥 连续{{writingStreak}}天</text>
+      </view>
+    </view>
+    <view class="bottom-actions" wx:if="{{isEdit}}">
+      <view class="action-btn delete-action" bindtap="deleteNote">
+        <text>删除</text>
+      </view>
+    </view>
+    <!-- 保存状态指示 -->
+    <view class="save-status" wx:if="{{saveStatus}}">
+      <text class="save-stat-text save-ok">✅ 已保存</text>
+    </view>
+  </view>
+
+  <!-- 导出用的隐藏 Canvas -->
+  <canvas type="2d" id="exportCanvas" class="export-canvas" style="width:620px;height:2000px;position:fixed;left:-9999px;top:-9999px;"></canvas>
+</view>

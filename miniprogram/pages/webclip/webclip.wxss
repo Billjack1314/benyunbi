@@ -1,0 +1,252 @@
+.container {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+/* ===== 头部区域 ===== */
+.header {
+  padding: 32rpx 28rpx 24rpx;
+  background: linear-gradient(135deg, #2D8B7A, #1F6E5C);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+.header-actions {}
+.add-btn {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 52rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.add-btn::after {
+  display: none;
+}
+.receive-btn {
+  font-size: 22rpx;
+  line-height: 52rpx;
+  padding: 0 16rpx;
+  border-radius: 26rpx;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  margin: 0;
+  margin-right: 12rpx;
+  border: 1.5rpx solid rgba(255,255,255,0.4);
+}
+.receive-btn::after {
+  display: none;
+}
+.header-desc {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.75);
+  margin-top: 10rpx;
+  display: block;
+}
+
+/* ===== 使用提示 ===== */
+.tips-card {
+  margin: 20rpx 24rpx 16rpx;
+  padding: 24rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+}
+.tips-card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 16rpx;
+}
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+.tip-item {
+  font-size: 25rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* ===== 加载状态 ===== */
+.loading-wrap {
+  text-align: center;
+  padding: 120rpx 0;
+}
+.loading-text {
+  color: #999;
+  font-size: 27rpx;
+}
+
+/* ===== 剪藏列表 ===== */
+.clip-list {
+  padding: 0 24rpx;
+}
+.clip-item {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 14rpx;
+  margin-bottom: 14rpx;
+  padding: 22rpx 24rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.04);
+  position: relative;
+  transition: transform 0.15s;
+}
+.clip-item:active {
+  transform: scale(0.985);
+}
+.clip-item.unread {
+  border-left: 6rpx solid #2D8B7A;
+}
+
+.clip-icon {
+  font-size: 36rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.clip-content {
+  flex: 1;
+  min-width: 0;
+}
+.clip-title {
+  font-size: 29rpx;
+  font-weight: 500;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  margin-bottom: 6rpx;
+}
+.clip-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.clip-url {
+  font-size: 22rpx;
+  color: #bbb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 340rpx;
+  flex: 1;
+}
+.clip-time {
+  font-size: 22rpx;
+  color: #ccc;
+  flex-shrink: 0;
+}
+
+.clip-badge {
+  position: absolute;
+  top: 12rpx;
+  right: 16rpx;
+  background: #2D8B7A;
+  color: #fff;
+  font-size: 18rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
+}
+
+.clip-source-tag {
+  position: absolute;
+  bottom: 12rpx;
+  right: 16rpx;
+  font-size: 18rpx;
+  color: #aaa;
+  background: #f0f0f0;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+}
+
+/* ===== 空状态 ===== */
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 140rpx;
+  gap: 14rpx;
+}
+.empty-icon {
+  font-size: 80rpx;
+}
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+}
+.empty-hint {
+  font-size: 24rpx;
+  color: #ccc;
+}
+
+/* ===== 底部提示 ===== */
+.bottom-tip {
+  text-align: center;
+  padding: 20rpx 0 40rpx;
+}
+.bottom-tip text {
+  font-size: 23rpx;
+  color: #bbb;
+}
+
+/* ===== 暗色主题 ===== */
+.theme-dark .container {
+  background: #121218;
+}
+.theme-dark .header {
+  background: linear-gradient(135deg, #1a4a42, #143d33);
+}
+.theme-dark .tips-card {
+  background: #1e1e2a;
+}
+.theme-dark .tips-card-title {
+  color: #e0e0e0;
+}
+.theme-dark .tip-item {
+  color: #999;
+}
+.theme-dark .clip-item {
+  background: #1e1e2a;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.2);
+}
+.theme-dark .clip-title {
+  color: #e0e0e0;
+}
+.theme-dark .clip-url {
+  color: #666;
+}
+.theme-dark .clip-time {
+  color: #555;
+}
+.theme-dark .clip-source-tag {
+  background: #2a2a35;
+  color: #888;
+}
+.theme-dark .empty-text {
+  color: #666;
+}
+.theme-dark .empty-hint {
+  color: #444;
+}
+.theme-dark .bottom-tip text {
+  color: #555;
+}

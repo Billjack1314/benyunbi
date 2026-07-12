@@ -1,0 +1,127 @@
+<!-- pages/cleaner/cleaner.wxml -->
+<view class="cleaner-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 头部 -->
+  <view class="cl-header">
+    <text class="cl-title">🧹 智能清理</text>
+    <text class="cl-sub">一键清理无用的空笔记和已完成的旧待办</text>
+  </view>
+
+  <!-- 设置区域 -->
+  <view class="cl-card">
+    <view class="cl-setting-row" wx:if="{{!result || cleaned}}">
+      <text class="cl-label">空笔记阈值</text>
+      <picker mode="selector" range="{{options}}" range-key="label" value="{{noteDayIndex}}" bindchange="onNoteDayChange">
+        <view class="cl-picker">
+          <text>{{noteDaysLabel}}</text>
+          <text class="cl-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="cl-setting-row" wx:if="{{!result || cleaned}}">
+      <text class="cl-label">已完成待办阈值</text>
+      <picker mode="selector" range="{{options}}" range-key="label" value="{{todoDayIndex}}" bindchange="onTodoDayChange">
+        <view class="cl-picker">
+          <text>{{todoDaysLabel}}</text>
+          <text class="cl-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 扫描按钮 -->
+    <view class="cl-scan-btn {{scanning ? 'scanning' : ''}}" bindtap="doScan" wx:if="{{!result || cleaned}}">
+      <text>{{scanning ? '⏳ 扫描中...' : '🔍 开始扫描'}}</text>
+    </view>
+
+    <!-- 重置按钮 -->
+    <view class="cl-reset-btn" bindtap="reset" wx:if="{{cleaned}}">
+      <text>重新扫描</text>
+    </view>
+  </view>
+
+  <!-- 扫描结果 -->
+  <view class="cl-card cl-result-card" wx:if="{{result && !cleaned}}">
+    <text class="cl-result-title">📊 扫描结果</text>
+
+    <!-- 空笔记 -->
+    <view class="cl-result-item" wx:if="{{result.noteCount > 0}}">
+      <text class="cl-result-icon">📝</text>
+      <view class="cl-result-info">
+        <text class="cl-result-name">{{result.noteCount}} 条空笔记</text>
+        <text class="cl-result-desc">{{result.noteCutoff}} 前未编辑，内容为空或极短</text>
+      </view>
+    </view>
+    <view class="cl-result-item-empty" wx:else>
+      <text class="cl-result-icon">✅</text>
+      <view class="cl-result-info">
+        <text class="cl-result-name">空笔记：无需清理</text>
+      </view>
+    </view>
+
+    <!-- 已完成待办 -->
+    <view class="cl-result-item" wx:if="{{result.todoCount > 0}}">
+      <text class="cl-result-icon">✅</text>
+      <view class="cl-result-info">
+        <text class="cl-result-name">{{result.todoCount}} 条已完成待办</text>
+        <text class="cl-result-desc">{{result.todoCutoff}} 前完成的待办事项</text>
+      </view>
+    </view>
+    <view class="cl-result-item-empty" wx:else>
+      <text class="cl-result-icon">✅</text>
+      <view class="cl-result-info">
+        <text class="cl-result-name">待办：无需清理</text>
+      </view>
+    </view>
+
+    <!-- 预计释放空间 -->
+    <view class="cl-size-hint" wx:if="{{hasItems}}">
+      <text>预计可释放空间：{{result.sizeText}}</text>
+    </view>
+
+    <!-- 清理选项 -->
+    <view class="cl-option-row" wx:if="{{hasItems}}">
+      <text class="cl-label">清理方式</text>
+      <view class="cl-switch-wrap" bindtap="toggleTrashMode">
+        <text class="cl-switch-text">{{moveToTrash ? '移入回收站' : '永久删除'}}</text>
+        <view class="cl-switch {{moveToTrash ? 'on' : ''}}">
+          <view class="cl-switch-dot"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 清理按钮 -->
+    <view class="cl-clean-btn" bindtap="doClean" wx:if="{{hasItems && !loading}}">
+      <text>🗑 立即清理 ({{result.noteCount + result.todoCount}} 项)</text>
+    </view>
+    
+    <!-- 加载中 -->
+    <view class="cl-clean-btn loading" wx:if="{{loading}}">
+      <text>⏳ 清理中...</text>
+    </view>
+  </view>
+
+  <!-- 清理完成 -->
+  <view class="cl-card cl-done-card" wx:if="{{cleaned && cleanResult}}">
+    <text class="cl-done-icon">🎉</text>
+    <text class="cl-done-title">清理完成！</text>
+    <view class="cl-done-stats">
+      <view class="cl-done-stat">
+        <text class="cl-done-num">{{cleanResult.clearedNotes}}</text>
+        <text class="cl-done-label">笔记已清理</text>
+      </view>
+      <view class="cl-done-stat">
+        <text class="cl-done-num">{{cleanResult.clearedTodos}}</text>
+        <text class="cl-done-label">待办已清理</text>
+      </view>
+    </view>
+    <view class="cl-error-list" wx:if="{{cleanResult.errors.length > 0}}">
+      <text class="cl-error-title">部分项目处理失败：</text>
+      <text wx:for="{{cleanResult.errors}}" wx:key="*this" class="cl-error-item">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 无数据提示 -->
+  <view class="cl-tips" wx:if="{{!isLogin && !result}}">
+    <text>💡 请先登录后使用智能清理功能</text>
+  </view>
+</view>

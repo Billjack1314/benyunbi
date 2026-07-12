@@ -1,0 +1,120 @@
+<!-- pages/heatmap/heatmap.wxml -->
+<view class="heatmap-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 顶部占位 -->
+  <view class="nav-spacer"></view>
+  <!-- 导航栏 -->
+  <view class="hm-navbar">
+    <view class="hm-nav-back" bindtap="goBack">
+      <text class="hm-nav-arrow">‹</text>
+      <text class="hm-nav-text">返回</text>
+    </view>
+    <text class="hm-nav-title">📊 完成热力图</text>
+    <view class="hm-year-btn" bindtap="switchYear">
+      <text>{{year}} 年</text>
+      <text>↻</text>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="hm-stats" wx:if="{{!loading}}">
+    <view class="hm-stat-item">
+      <text class="hm-stat-num">{{stats.total}}</text>
+      <text class="hm-stat-label">总完成</text>
+    </view>
+    <view class="hm-stat-item">
+      <text class="hm-stat-num">{{stats.streak}}</text>
+      <text class="hm-stat-label">连续天数</text>
+    </view>
+    <view class="hm-stat-item">
+      <text class="hm-stat-num">{{stats.longestStreak}}</text>
+      <text class="hm-stat-label">最长连续</text>
+    </view>
+    <view class="hm-stat-item">
+      <text class="hm-stat-num">{{stats.avgPerDay}}</text>
+      <text class="hm-stat-label">日均完成</text>
+    </view>
+  </view>
+
+  <!-- 热力图网格 -->
+  <scroll-view class="hm-scroll" scroll-x wx:if="{{!loading}}">
+    <view class="hm-grid-wrap">
+      <!-- 月标签行 -->
+      <view class="hm-months">
+        <view class="hm-months-spacer"></view>
+        <view class="hm-months-row">
+          <text wx:for="{{months}}" wx:key="*this" class="hm-month-label">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 星期标签 + 热力格子 -->
+      <view class="hm-body">
+        <!-- 周几标签 -->
+        <view class="hm-weekdays">
+          <text class="hm-wd-label">日</text>
+          <text class="hm-wd-label">一</text>
+          <text class="hm-wd-label">二</text>
+          <text class="hm-wd-label">三</text>
+          <text class="hm-wd-label">四</text>
+          <text class="hm-wd-label">五</text>
+          <text class="hm-wd-label">六</text>
+        </view>
+
+        <!-- 热力格 -->
+        <scroll-view scroll-x class="hm-cells-wrap">
+          <view class="hm-cells">
+            <block wx:for="{{weeks}}" wx:for-item="week" wx:key="index">
+              <view class="hm-week-col">
+                <block wx:for="{{week}}" wx:for-item="cell" wx:key="date">
+                  <view
+                    class="hm-cell hm-cell-l{{cell.level}} {{cell.visible ? '' : 'hm-cell-invisible'}}"
+                    data-date="{{cell.date}}"
+                    data-count="{{cell.count}}"
+                    bindtap="onCellTap"
+                  ></view>
+                </block>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 图例 -->
+      <view class="hm-legend">
+        <text class="hm-legend-text">少</text>
+        <view class="hm-cell hm-cell-l0"></view>
+        <view class="hm-cell hm-cell-l1"></view>
+        <view class="hm-cell hm-cell-l2"></view>
+        <view class="hm-cell hm-cell-l3"></view>
+        <view class="hm-cell hm-cell-l4"></view>
+        <text class="hm-legend-text">多</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 加载状态 -->
+  <view class="hm-empty" wx:if="{{loading}}">
+    <text class="hm-loading-icon">⏳</text>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 无数据状态 -->
+  <view class="hm-empty" wx:if="{{!loading && stats.total === 0}}">
+    <text class="hm-loading-icon">📭</text>
+    <text>暂无完成的待办记录</text>
+    <text class="hm-hint">去完成几个待办再来看看吧～</text>
+  </view>
+
+  <!-- 选中日期详情弹窗 -->
+  <view class="hm-detail-mask" wx:if="{{selectedDate}}" bindtap="closeDetail">
+    <view class="hm-detail-card" catchtap="">
+      <view class="hm-detail-header">
+        <text class="hm-detail-date">{{selectedDate}}</text>
+        <text class="hm-detail-count">完成 {{dateDetail.count}} 项</text>
+      </view>
+      <view class="hm-detail-list" wx:if="{{dateDetail.todos.length > 0}}">
+        <text wx:for="{{dateDetail.todos}}" wx:key="*this" class="hm-detail-todo">✅ {{item}}</text>
+      </view>
+      <text class="hm-detail-hint" wx:else>该日无详细数据</text>
+    </view>
+  </view>
+</view>

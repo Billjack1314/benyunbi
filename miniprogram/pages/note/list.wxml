@@ -1,0 +1,357 @@
+<!-- 笔记列表页 -->
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}" style="background: {{customBg}};">
+  <!-- 自定义文字水印 -->
+  <view class="watermark-text" wx:if="{{customText}}">{{customText}}</view>
+  <!-- 顶部搜索/标题栏 -->
+  <view class="header">
+    <view class="header-title">
+      {{navTitle}}
+      <text wx:if="{{filterMode === 'starred'}}" class="exit-starred" bindtap="exitStarred"> ✕</text>
+    </view>
+    <view class="header-actions">
+      <view class="header-batch-btn" bindtap="toggleBatchMode" wx:if="{{filteredNotes.length > 0}}">
+        <text>{{isBatchMode ? '✕ 取消' : '☑ 批量'}}</text>
+      </view>
+      <view class="header-view-btn" bindtap="toggleViewMode">
+        <text>{{viewMode === 'card' ? '☰' : '▤'}}</text>
+      </view>
+      <view class="header-sync-btn" bindtap="manualSync">
+        <text class="{{syncing ? 'syncing' : ''}}">🔄</text>
+      </view>
+      <view class="header-search-btn" bindtap="toggleSearch">
+        <text>{{showSearch ? '✕' : '🔍'}}</text>
+      </view>
+      <view class="header-count" wx:if="{{noteCount > 0}}">共 {{noteCount}} 篇</view>
+    </view>
+  </view>
+
+  <!-- 同步状态 -->
+  <view class="sync-status" wx:if="{{lastSyncTime}}">
+    <text class="sync-text">上次同步: {{lastSyncTime}}</text>
+  </view>
+
+  <!-- 搜索栏（增强版：历史 + 结果计数） -->
+  <view class="search-bar" wx:if="{{showSearch}}">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索笔记标题或内容..." value="{{searchKeyword}}" bindinput="onSearchInput" focus="{{true}}" />
+      <text class="search-count" wx:if="{{searchKeyword}}">{{searchResultCount}}</text>
+      <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="clearSearch">
+        <text>✕</text>
+      </view>
+    </view>
+    
+    <!-- 搜索历史 -->
+    <view class="search-history" wx:if="{{!searchKeyword && searchHistory.length > 0}}">
+      <view class="sh-header">
+        <text class="sh-title">最近搜索</text>
+        <text class="sh-clear" bindtap="clearHistory">清空</text>
+      </view>
+      <scroll-view scroll-x class="sh-list">
+        <block wx:for="{{searchHistory}}" wx:key="*this">
+          <view class="sh-item" data-keyword="{{item}}" bindtap="pickHistoryItem">
+            <text>{{item}}</text>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+
+    <!-- 搜索结果提示 -->
+    <view class="search-result-hint" wx:if="{{searchKeyword}}">
+      <text wx:if="{{searchResultCount > 0}}" class="srh-text">找到 {{searchResultCount}} 条相关笔记</text>
+      <text wx:else class="srh-text srh-empty">未找到匹配结果</text>
+    </view>
+  </view>
+
+  <!-- 未登录提示 -->
+  <view class="login-banner" wx:if="{{!isLogin}}">
+    <view class="login-banner-text">
+      <text class="banner-icon">🔒</text>
+      <text>请先登录后再开始记录笔记</text>
+    </view>
+    <view class="login-btn-inline" bindtap="goToMine">
+      <text class="login-btn-text">去登录</text>
+    </view>
+  </view>
+
+  <!-- 分类筛选栏 -->
+  <scroll-view class="category-bar" wx:if="{{isLogin}}" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view
+      wx:for="{{categories}}"
+      wx:key="key"
+      wx:if="{{item.key === 'all'}}"
+      class="category-tag {{filterMode === 'category' && currentCategory === item.key ? 'category-tag-active' : ''}}"
+      style="--cat-color: {{item.color}}"
+      bindtap="switchCategory"
+      data-category="{{item.key}}"
+    >
+      <text>{{item.label}}</text>
+    </view>
+    <view class="category-tag {{filterMode === 'starred' ? 'category-tag-active' : ''}}"
+      style="--cat-color: #F39C12"
+      bindtap="switchStarred"
+    >
+      <text>⭐ 收藏</text>
+    </view>
+    <view
+      wx:for="{{categories}}"
+      wx:key="key"
+      wx:if="{{item.key !== 'all'}}"
+      class="category-tag {{filterMode === 'category' && currentCategory === item.key ? 'category-tag-active' : ''}}"
+      style="--cat-color: {{item.color}}"
+      bindtap="switchCategory"
+      data-category="{{item.key}}"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 排序栏 -->
+  <scroll-view class="sort-bar" wx:if="{{isLogin}}" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view
+      wx:for="{{sortModes}}"
+      wx:key="key"
+      class="sort-tag {{sortMode === item.key ? 'sort-tag-active' : ''}}"
+      bindtap="switchSort"
+      data-mode="{{item.key}}"
+    >
+      <text>{{item.label}} {{item.icon}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 标签筛选栏 -->
+  <scroll-view class="tag-filter-bar" wx:if="{{isLogin && allTags.length > 0}}" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view
+      wx:for="{{allTags}}"
+      wx:key="*this"
+      class="tag-filter-item {{filterMode === 'tag' && currentTag === item ? 'tag-filter-active' : ''}}"
+      bindtap="switchTag"
+      data-tag="{{item}}"
+    >
+      <text>#{{item}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 全选栏（批量模式） -->
+  <view class="batch-select-all" wx:if="{{isBatchMode && filteredNotes.length > 0}}">
+    <view class="bsa-check" bindtap="toggleSelectAll">
+      <text>{{selectedCount === filteredNotes.length ? '✅' : '⬜'}}</text>
+    </view>
+    <text class="bsa-text">已选 {{selectedCount}}/{{filteredNotes.length}} 篇</text>
+  </view>
+
+  <!-- 笔记列表 - 卡片模式 -->
+  <block wx:if="{{isLogin && filteredNotes.length > 0 && viewMode === 'card'}}">
+    <view class="note-list">
+      <view
+        class="note-card card {{item.isPinned ? 'pinned-note' : ''}} {{isBatchMode && selectedIds[item._id] ? 'note-selected' : ''}}"
+        wx:for="{{filteredNotes}}"
+        wx:key="_id"
+        bindtap="{{isBatchMode ? 'toggleSelect' : 'goDetail'}}"
+        data-id="{{item._id}}"
+        data-title="{{item.title}}"
+        data-content="{{item.content}}"
+      >
+        <!-- 批量选择框 -->
+        <view class="batch-checkbox" wx:if="{{isBatchMode}}" catchtap="toggleSelect" data-id="{{item._id}}">
+          <text>{{selectedIds[item._id] ? '✅' : '⬜'}}</text>
+        </view>
+        <text class="pinned-badge" wx:if="{{item.isPinned}}">📌</text>
+        <view class="note-card-inner">
+          <view class="note-title-row">
+            <view class="note-title">{{item.title || '无标题'}}</view>
+            <view class="note-category-badge" style="background: {{item.category === 'daily' ? '#4A90D9' : item.category === 'work' ? '#27AE60' : item.category === 'study' ? '#F39C12' : item.category === 'idea' ? '#E74C3C' : '#95A5A6'}}20; color: {{item.category === 'daily' ? '#4A90D9' : item.category === 'work' ? '#27AE60' : item.category === 'study' ? '#F39C12' : item.category === 'idea' ? '#E74C3C' : '#95A5A6'}}">
+              {{item.category === 'daily' ? '📔 日记' : item.category === 'work' ? '💼 工作' : item.category === 'study' ? '📚 学习' : item.category === 'idea' ? '💡 其他' : '🌿 生活'}}
+            </view>
+          </view>
+          <view class="note-preview" wx:if="{{!searchKeyword}}">{{item.content || '暂无内容'}}</view>
+          <rich-text class="note-preview" wx:else nodes="{{item._highlightedContent}}" />
+          
+          <!-- 标签显示 -->
+          <view class="note-tags-mini" wx:if="{{item.tags && item.tags.length > 0}}">
+            <text class="note-tag-mini" wx:for="{{item.tags}}" wx:key="*this">#{{item}}</text>
+          </view>
+          <!-- 关联笔记标记 -->
+          <view class="note-link-mini" wx:if="{{item.linkedNoteId}}">
+            <text class="note-link-text">🔗 {{item.linkedNoteTitle || '关联笔记'}}</text>
+          </view>
+          <!-- 图片缩略图 -->
+          <view class="note-images-mini" wx:if="{{item.images && item.images.length > 0}}">
+            <image wx:for="{{item.images}}" wx:for-item="img" wx:key="*this" class="note-mini-img" src="{{img}}" mode="aspectFill" />
+            <text class="note-img-count" wx:if="{{item.images.length > 3}}">+{{item.images.length - 3}}</text>
+          </view>
+          <view class="note-time-row">
+            <text class="time-text">创建于 {{item.createdAtText}}</text>
+            <text class="time-text" wx:if="{{item.updatedAtText && item.updatedAtText !== item.createdAtText}}"> · 更新于 {{item.updatedAtText}}</text>
+          </view>
+        </view>
+        <view class="delete-btn" catchtap="deleteNote" data-id="{{item._id}}" data-title="{{item.title}}">
+          <text>✕</text>
+        </view>
+        <view class="pin-btn {{item.isPinned ? 'pin-active' : ''}}" catchtap="togglePin" data-id="{{item._id}}" data-pinned="{{item.isPinned}}">
+          <text>📌</text>
+        </view>
+        <view class="star-btn {{item.starred ? 'starred' : ''}}" catchtap="toggleStar" data-id="{{item._id}}" data-starred="{{item.starred}}">
+          <text>{{item.starred ? '★' : '☆'}}</text>
+        </view>
+        <!-- 分享按钮 -->
+        <view class="share-btn-wrap" catchtap="noop">
+          <button class="share-btn" open-type="share" data-note="{{item}}">
+            <text>↗</text>
+          </button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 笔记列表 - 紧凑模式 -->
+  <block wx:if="{{isLogin && filteredNotes.length > 0 && viewMode === 'compact'}}">
+    <view class="note-list-compact">
+      <view
+        class="note-compact-item {{item.isPinned ? 'comp-pinned' : ''}} {{isBatchMode && selectedIds[item._id] ? 'note-selected' : ''}}"
+        wx:for="{{filteredNotes}}"
+        wx:key="_id"
+        bindtap="{{isBatchMode ? 'toggleSelect' : 'goDetail'}}"
+        data-id="{{item._id}}"
+        data-title="{{item.title}}"
+        data-content="{{item.content}}"
+      >
+        <!-- 批量选择框 -->
+        <view class="compact-batch-check" wx:if="{{isBatchMode}}" catchtap="toggleSelect" data-id="{{item._id}}">
+          <text>{{selectedIds[item._id] ? '✅' : '⬜'}}</text>
+        </view>
+        <view class="compact-left">
+          <view class="compact-main">
+            <view class="compact-title">{{item.title || '无标题'}}</view>
+            <view class="compact-meta">
+              <text>{{item.createdAtText}}</text>
+              <text wx:if="{{item.isPinned}}" class="compact-pinned-tag">📌</text>
+              <text wx:if="{{item.images && item.images.length > 0}}" class="compact-has-img">🖼</text>
+              <text wx:if="{{item.starred}}" class="compact-starred">★</text>
+            </view>
+          </view>
+        </view>
+        <view class="compact-right">
+          <view class="compact-pin-btn {{item.isPinned ? 'pin-active' : ''}}" catchtap="togglePin" data-id="{{item._id}}" data-pinned="{{item.isPinned}}">
+            <text>📌</text>
+          </view>
+          <view class="compact-star-btn {{item.starred ? 'starred' : ''}}" catchtap="toggleStar" data-id="{{item._id}}" data-starred="{{item.starred}}">
+            <text>{{item.starred ? '★' : '☆'}}</text>
+          </view>
+          <view class="compact-delete-btn" catchtap="deleteNote" data-id="{{item._id}}" data-title="{{item.title}}">
+            <text>✕</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <!-- 底部提示 -->
+    <view class="compact-footer">
+      <text class="compact-footer-text">— 已显示全部 {{filteredNotes.length}} 条 —</text>
+    </view>
+  </block>
+
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:elif="{{isLogin}}">
+    <text class="empty-icon">📝</text>
+    <text class="empty-text">{{currentCategory !== 'all' ? '该分类下暂无笔记' : '还没有笔记，点击下方 + 开始记录吧'}}</text>
+  </view>
+
+  <!-- 批量操作栏 -->
+  <view class="batch-action-bar {{isBatchMode ? 'batch-bar-show' : ''}}">
+    <view class="batch-bar-inner">
+      <view class="batch-act-btn" bindtap="showBatchAction" data-type="category">
+        <text>📁 分类</text>
+      </view>
+      <view class="batch-act-btn" bindtap="showBatchAction" data-type="tag">
+        <text>🏷 标签</text>
+      </view>
+      <view class="batch-act-btn" bindtap="batchShare">
+        <text>📋 复制摘要</text>
+      </view>
+      <view class="batch-act-btn batch-act-danger" bindtap="showBatchAction" data-type="delete">
+        <text>🗑 删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 批量分类弹窗 -->
+  <view class="popup-mask" wx:if="{{showBatchCategory}}" bindtap="closeBatchAction"></view>
+  <view class="popup-box {{showBatchCategory ? 'popup-show' : ''}}">
+    <view class="popup-title">选择分类</view>
+    <view class="batch-cat-grid">
+      <view 
+        wx:for="{{categories}}" wx:key="key"
+        class="batch-cat-item" 
+        wx:if="{{item.key !== 'all'}}"
+        bindtap="batchSetCategory" data-cat="{{item.key}}"
+      >
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="closeBatchAction">取消</button>
+    </view>
+  </view>
+
+  <!-- 批量标签弹窗 -->
+  <view class="popup-mask" wx:if="{{showBatchTag}}" bindtap="closeBatchAction"></view>
+  <view class="popup-box {{showBatchTag ? 'popup-show' : ''}}">
+    <view class="popup-title">添加标签</view>
+    <view class="popup-field">
+      <input class="field-input" placeholder="输入标签名，如「重要」" value="{{batchTagInput}}" bindinput="onBatchTagInput" maxlength="20" />
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="closeBatchAction">取消</button>
+      <button class="popup-confirm" bindtap="batchAddTag">确定</button>
+    </view>
+  </view>
+
+  <!-- 新建按钮 -->
+  <view class="fab-btn" wx:if="{{isLogin && !isBatchMode}}" bindtap="addNote">
+    <text class="fab-icon">+</text>
+  </view>
+
+  <!-- 个性化入口（可拖拽悬浮） -->
+  <movable-area class="customize-area">
+    <movable-view class="customize-movable" direction="all" damping="40"
+      x="{{customizeX}}" y="{{customizeY}}"
+      bindchange="onCustomizeMove">
+      <view class="customize-fab customize-icon-only" bindtap="showCustomize">
+        <text class="customize-icon-text">🎨</text>
+      </view>
+    </movable-view>
+  </movable-area>
+
+  <!-- ===== 个性化设置弹窗 ===== -->
+  <view class="popup-mask" wx:if="{{showCustomizePopup}}" bindtap="hideCustomize"></view>
+  <view class="popup-box {{showCustomizePopup ? 'popup-show' : ''}}">
+    <view class="popup-title">个性化设置</view>
+
+    <!-- 背景选择 -->
+    <view class="popup-field">
+      <text class="field-label">选择背景</text>
+      <scroll-view scroll-x class="bg-scroll" enable-flex>
+        <view
+          class="bg-option {{customBgIndex === index ? 'bg-selected' : ''}}"
+          wx:for="{{bgPresets}}"
+          wx:key="index"
+          bindtap="pickBackground"
+          data-index="{{index}}"
+          data-bg="{{item.bg}}"
+        >
+          <view class="bg-preview" style="background: {{item.bg}};"></view>
+          <text class="bg-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="popup-field">
+      <text class="field-label">背景文字</text>
+      <input class="field-input" placeholder="选填，如：坚持就是胜利 ✨" value="{{customText}}" bindinput="onCustomTextInput" maxlength="20" />
+    </view>
+    <view class="popup-actions">
+      <button class="popup-cancel" bindtap="resetCustomize">恢复默认</button>
+      <button class="popup-confirm" bindtap="saveCustomize">确定</button>
+    </view>
+  </view>
+</view>

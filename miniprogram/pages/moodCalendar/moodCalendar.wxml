@@ -1,0 +1,209 @@
+<!-- 心情日历页面 -->
+<view class="mood-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 导航栏 -->
+  <view class="mc-navbar">
+    <view class="mc-nav-back" bindtap="goBack">
+      <text class="mc-nav-arrow">‹</text>
+      <text class="mc-nav-text">返回</text>
+    </view>
+    <text class="mc-nav-title">💚 心情日历</text>
+    <view class="mc-year-btn" bindtap="switchYear">
+      <text>{{year}} 年</text>
+      <text>↻</text>
+    </view>
+  </view>
+
+  <!-- 今日心情卡片 -->
+  <view class="mc-today-card" wx:if="{{!loading}}">
+    <view class="mc-today-left">
+      <text class="mc-today-label">今天</text>
+      <text class="mc-today-date">{{todayKey}}</text>
+    </view>
+    <view class="mc-today-mood" wx:if="{{todayMood}}" bindtap="openPicker">
+      <text class="mc-today-emoji">{{todayMood.emoji}}</text>
+      <text class="mc-today-text">{{todayMood.note || '已记录'}}</text>
+    </view>
+    <view class="mc-today-pick" wx:else bindtap="openPicker">
+      <text class="mc-pick-hint">+ 记录今天的心情</text>
+      <text class="mc-pick-sub">点击选择</text>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="mc-stats-row" wx:if="{{!loading}}">
+    <view class="mc-stat">
+      <text class="mc-stat-num">{{stats.totalDays}}</text>
+      <text class="mc-stat-label">记录天数</text>
+    </view>
+    <view class="mc-stat">
+      <text class="mc-stat-num">{{stats.avgMood}}</text>
+      <text class="mc-stat-label">平均心情</text>
+    </view>
+    <view class="mc-stat">
+      <text class="mc-stat-num">{{stats.currentStreak}}</text>
+      <text class="mc-stat-label">连续记录</text>
+    </view>
+    <view class="mc-stat">
+      <text class="mc-stat-num">{{stats.topMood}}</text>
+      <text class="mc-stat-label">最常心情</text>
+    </view>
+  </view>
+
+  <!-- 热力图 -->
+  <scroll-view class="mc-scroll" scroll-x wx:if="{{!loading}}">
+    <view class="mc-grid-wrap">
+      <!-- 月份标签 -->
+      <view class="mc-months">
+        <view class="mc-ms-spacer"></view>
+        <view class="mc-ms-row">
+          <text wx:for="{{months}}" wx:key="*this" class="mc-ms-label">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 星期+格子 -->
+      <view class="mc-body">
+        <view class="mc-weekdays">
+          <text class="mc-wd-l">日</text>
+          <text class="mc-wd-l">一</text>
+          <text class="mc-wd-l">二</text>
+          <text class="mc-wd-l">三</text>
+          <text class="mc-wd-l">四</text>
+          <text class="mc-wd-l">五</text>
+          <text class="mc-wd-l">六</text>
+        </view>
+
+        <scroll-view scroll-x class="mc-cells-wrap">
+          <view class="mc-cells">
+            <block wx:for="{{weeks}}" wx:for-item="week" wx:key="index">
+              <view class="mc-week-col">
+                <block wx:for="{{week}}" wx:for-item="cell" wx:key="date">
+                  <view
+                    class="mc-cell mc-cell-l{{cell.level}} {{cell.visible ? '' : 'mc-cell-invisible'}}"
+                    data-date="{{cell.date}}"
+                    data-level="{{cell.level}}"
+                    data-emoji="{{cell.emoji}}"
+                    bindtap="onCellTap"
+                  >
+                    <text wx:if="{{cell.emoji}}" class="mc-cell-emo">{{cell.emoji}}</text>
+                  </view>
+                </block>
+              </view>
+            </block>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 图例 -->
+      <view class="mc-legend">
+        <text class="mc-leg-txt">差</text>
+        <view class="mc-cell mc-cell-l0"></view>
+        <view class="mc-cell mc-cell-l1"></view>
+        <view class="mc-cell mc-cell-l2"></view>
+        <view class="mc-cell mc-cell-l3"></view>
+        <view class="mc-cell mc-cell-l4"></view>
+        <text class="mc-leg-txt">好</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 心情分布 -->
+  <view class="mc-section" wx:if="{{!loading && moodDistribution.length > 0}}">
+    <text class="mc-sec-title">📊 心情分布</text>
+    <view class="mc-dist-list">
+      <view wx:for="{{moodDistribution}}" wx:key="level" class="mc-dist-item">
+        <text class="mc-dist-emoji">{{item.emoji}}</text>
+        <text class="mc-dist-label">{{item.label}}</text>
+        <view class="mc-dist-bar-bg">
+          <view class="mc-dist-bar-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+        </view>
+        <text class="mc-dist-count">{{item.count}}次</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 月度趋势 -->
+  <view class="mc-section" wx:if="{{!loading && monthlyAvg.length > 0}}">
+    <text class="mc-sec-title">📈 月度心情趋势</text>
+    <view class="mc-chart-row">
+      <block wx:for="{{monthlyAvg}}" wx:key="month">
+        <view class="mc-chart-col">
+          <view class="mc-chart-bar-wrap">
+            <view 
+              wx:if="{{item.avg !== null}}"
+              class="mc-chart-bar"
+              style="height: {{item.avg * 20}}rpx; background: {{item.avg >= 3 ? '#2ECC71' : item.avg >= 2 ? '#F1C40F' : '#E74C3C'}};"
+            ></view>
+            <view wx:else class="mc-chart-bar-empty"></view>
+          </view>
+          <text class="mc-chart-month">{{item.month}}月</text>
+          <text wx:if="{{item.avg !== null}}" class="mc-chart-val">{{item.avg}}</text>
+          <text wx:else class="mc-chart-val-none">-</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="mc-empty" wx:if="{{loading}}">
+    <text class="mc-loading-icon">⏳</text>
+    <text>加载中...</text>
+  </view>
+
+  <!-- 无数据 -->
+  <view class="mc-empty" wx:if="{{!loading && stats.totalDays === 0}}">
+    <text class="mc-loading-icon">💭</text>
+    <text>还没有心情记录</text>
+    <text class="mc-hint">每天记录一下，看看你的心情变化吧～</text>
+  </view>
+
+  <!-- 日期详情弹窗 -->
+  <view class="mc-mask" wx:if="{{selectedDate}}" bindtap="closeDetail">
+    <view class="mc-detail" catchtap="noop">
+      <text class="mc-detail-date">{{selectedDate}}</text>
+      <view class="mc-detail-mood">
+        <text class="mc-detail-emoji" style="font-size:64rpx;">{{dateDetail.emoji}}</text>
+        <text class="mc-detail-level">{{dateDetail.level >= 3 ? '好心情' : dateDetail.level <= 1 ? '低落' : '平静'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 心情选择器弹窗 -->
+  <view class="mc-mask" wx:if="{{showPicker}}" bindtap="closePicker">
+    <view class="mc-picker" catchtap="noop">
+      <text class="mc-picker-title">今天心情如何？</text>
+      
+      <!-- 五个等级按钮 -->
+      <view class="mc-levels">
+        <block wx:for="{{MOOD_OPTIONS}}" wx:key="level">
+          <view 
+            class="mc-level-btn {{selectedLevel === item.level ? 'mc-level-active' : ''}}"
+            style="--lv-color:{{item.color}}; --lv-bg:{{item.bg}};"
+            data-level="{{item.level}}"
+            bindtap="selectLevel"
+          >
+            <text class="mc-level-emj">{{item.emoji}}</text>
+            <text class="mc-level-lbl">{{item.label}}</text>
+          </view>
+        </block>
+      </view>
+
+      <!-- 选中的具体表情 -->
+      <view wx:if="{{selectedLevel >= 0}}" class="mc-emoji-grid">
+        <block wx:for="{{pickerEmojis}}" wx:key="*this">
+          <view class="mc-emo-item" data-emoji="{{item}}" bindtap="pickEmoji">
+            <text>{{item}}</text>
+          </view>
+        </block>
+      </view>
+
+      <!-- 一键确认：用默认表情保存当前等级 -->
+      <view wx:if="{{selectedLevel >= 0}}" class="mc-confirm-row">
+        <view class="mc-btn-confirm" bindtap="confirmLevel">
+          <text>✓ 确认选择（{{MOOD_OPTIONS[selectedLevel].label}}）</text>
+        </view>
+      </view>
+
+      <text wx:if="{{selectedLevel < 0}}" class="mc-picker-hint">先选择一个心情等级</text>
+    </view>
+  </view>
+</view>

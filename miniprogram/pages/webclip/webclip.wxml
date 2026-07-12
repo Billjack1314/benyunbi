@@ -1,0 +1,58 @@
+<view class="container {{theme === 'dark' ? 'theme-dark' : ''}}">
+  
+  <!-- 头部区域 -->
+  <view class="header">
+    <view class="header-top">
+      <text class="header-title">📎 网页剪藏</text>
+      <view class="header-actions">
+        <button class="receive-btn" bindtap="goReceiveShare">接收</button>
+        <button class="add-btn" bindtap="addClip">＋</button>
+      </view>
+    </view>
+    <text class="header-desc">通过分享链接到小程序，自动保存网页</text>
+  </view>
+
+  <!-- 提示卡片 -->
+  <view class="tips-card" wx:if="{{!loading && clips.length === 0}}">
+    <text class="tips-card-title">如何使用网页剪藏？</text>
+    <view class="tips-list">
+      <text class="tip-item">1. 在任意 App 中打开网页</text>
+      <text class="tip-item">2. 点击分享按钮</text>
+      <text class="tip-item">3. 选择「奔云笔」小程序</text>
+      <text class="tip-item">4. 自动保存到此处</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 剪藏列表 -->
+  <view class="clip-list" wx:if="{{!loading && clips.length > 0}}">
+    <view class="clip-item {{item.read ? '' : 'unread'}}" wx:for="{{clips}}" wx:key="_id" bindtap="openClip" data-url="{{item.url}}" data-id="{{item._id}}" bindlongpress="onLongPress" data-item="{{item}}">
+      <view class="clip-icon">🔗</view>
+      <view class="clip-content">
+        <text class="clip-title">{{item.title || '无标题'}}</text>
+        <view class="clip-meta">
+          <text class="clip-url">{{item.url}}</text>
+          <text class="clip-time">{{item.timeStr}}</text>
+        </view>
+      </view>
+      <view class="clip-badge" wx:if="{{!item.read}}">新</view>
+      <view class="clip-source-tag">{{item.source === 'manual' ? '手动' : '分享'}}</view>
+    </view>
+  </view>
+
+  <!-- 空状态（非首次且有提示卡） -->
+  <view class="empty-wrap" wx:if="{{!loading && clips.length === 0}}">
+    <text class="empty-icon">🔗</text>
+    <text class="empty-text">还没有剪藏内容</text>
+    <text class="empty-hint">点击右上角 ＋ 手动添加链接</text>
+  </view>
+
+  <!-- 底部工具栏提示 -->
+  <view class="bottom-tip" wx:if="{{clips.length > 0}}">
+    <text>长按可复制 / 转存笔记 / 删除</text>
+  </view>
+</view>

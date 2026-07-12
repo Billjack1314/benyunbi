@@ -1,0 +1,9 @@
+{
+  "triggers": [
+    {
+      "name": "sendReminderTimer",
+      "type": "timer",
+      "config": "0 * * * * * *"
+    }
+  ]
+}

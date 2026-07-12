@@ -1,0 +1,154 @@
+<!-- 笔记时间线 -->
+<view class="tl-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+
+  <!-- 顶部搜索筛选栏 -->
+  <view class="tl-header">
+    <view class="tl-search-row">
+      <view class="tl-search-box">
+        <text class="tl-search-icon">🔍</text>
+        <input 
+          class="tl-search-input" 
+          placeholder="搜索笔记..." 
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          confirm-type="search"
+        />
+        <text wx:if="{{searchKeyword}}" class="tl-search-clear" bindtap="clearSearch">✕</text>
+      </view>
+      <view class="tl-filter-btn {{showFilter ? 'tl-filter-active' : ''}}" bindtap="toggleFilter">
+        <text>筛选</text>
+      </view>
+      <view class="tl-view-btn" bindtap="switchView">
+        <text>{{viewMode === 'timeline' ? '☰' : '📅'}}</text>
+      </view>
+    </view>
+
+    <!-- 筛选面板 -->
+    <view class="tl-filter-panel {{showFilter ? 'tl-show' : ''}}" wx:if="{{showFilter}}">
+      <!-- 分类 -->
+      <view class="tl-f-section">
+        <text class="tl-f-title">分类</text>
+        <scroll-view scroll-x class="tl-f-scroll">
+          <view class="tl-f-chips">
+            <block wx:for="{{categories}}" wx:key="key">
+              <view 
+                class="tl-chip {{filterCategory === item.key ? 'tl-chip-active' : ''}}"
+                data-cat="{{item.key}}"
+                bindtap="setCategory"
+              >{{item.label}}</view>
+            </block>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 标签 -->
+      <view class="tl-f-section" wx:if="{{allTags.length > 0}}">
+        <text class="tl-f-title">标签</text>
+        <view class="tl-tag-chips">
+          <block wx:for="{{allTags}}" wx:key="*this">
+            <view 
+              class="tl-chip tl-tag-chip {{filterTag === item ? 'tl-chip-active' : ''}}"
+              data-tag="{{item}}"
+              bindtap="setTagFilter"
+            >#{{item}}</view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 统计 -->
+    <view class="tl-count-bar">
+      <text>共 {{totalCount}} 篇笔记</text>
+      <text wx:if="{{filterCategory || filterTag || searchKeyword}}" class="tl-reset-hint">（已筛选）</text>
+    </view>
+  </view>
+
+  <!-- 时间线视图 -->
+  <scroll-view 
+    class="tl-main" 
+    scroll-y 
+    enhanced="{{!isOhos}}"
+    show-scrollbar="{{false}}"
+    bindscrolltolower="loadMore"
+    lower-threshold="200"
+    wx:if="{{!loading}}"
+  >
+    <!-- 时间线模式 -->
+    <block wx:if="{{viewMode === 'timeline'}}">
+      <view class="tl-timeline">
+        <block wx:for="{{groupedNotes}}" wx:key="date">
+          <!-- 日期分隔头 -->
+          <view class="tl-date-head">
+            <view class="tl-dot"></view>
+            <text class="tl-date-text">{{item.dateText}}</text>
+            <text class="tl-date-count">{{item.length}}篇</text>
+          </view>
+
+          <!-- 该日笔记列表 -->
+          <block wx:for="{{item.items}}" wx:for-item="note" wx:key="_id" wx:for-index="idx">
+            <view class="tl-note-card {{idx < item.items.length-1 ? 'tl-has-line' : ''}}" bindtap="openNote" data-id="{{note._id}}" data-title="{{note.title}}">
+              <view class="tl-note-left">
+                <text class="tl-time">{{note.timeText}}</text>
+              </view>
+              <view class="tl-note-body">
+                <view class="tl-note-top">
+                  <text class="tl-cat-icon">{{note.catIcon}}</text>
+                  <text class="tl-note-title">{{note.title || '无标题'}}</text>
+                  <text wx:if="{{note.starred}}" class="tl-star">⭐</text>
+                </view>
+                <text class="tl-note-preview">{{note.plainText}}</text>
+                <view class="tl-note-meta">
+                  <text>{{note.wordCount}}字</text>
+                  <text wx:if="{{note.tags && note.tags.length > 0}}" class="tl-tags">
+                    <text wx:for="{{note.tags.slice(0,3)}}" wx:key="*this" class="tl-tag">#{{item}}</text>
+                  </text>
+                </view>
+              </view>
+            </view>
+          </block>
+        </block>
+      </view>
+    </block>
+
+    <!-- 列表模式 -->
+    <block wx:else>
+      <view class="tl-list-view">
+        <block wx:for="{{notes}}" wx:key="_id">
+          <view class="tl-list-card" bindtap="openNote" data-id="{{item._id}}" data-title="{{item.title}}">
+            <view class="tl-l-top">
+              <text class="tl-cat-icon">{{item.catIcon}}</text>
+              <text class="tl-l-title">{{item.title || '无标题'}}</text>
+              <text wx:if="{{item.starred}}" class="tl-star">⭐</text>
+            </view>
+            <text class="tl-l-preview">{{item.plainText}}</text>
+            <view class="tl-l-meta">
+              <text>{{item.dateText}} {{item.timeText}}</text>
+              <text>{{item.wordCount}}字</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <!-- 加载更多 -->
+    <view class="tl-more" wx:if="{{hasMore}}">
+      <text>上滑加载更多...</text>
+    </view>
+    <view class="tl-no-more" wx:if="{{!hasMore && notes.length > 10}}">
+      <text>— 已到底部 —</text>
+    </view>
+
+    <!-- 无数据 -->
+    <view class="tl-empty" wx:if="{{notes.length === 0 && !loading}}">
+      <text class="tl-empty-icon">📝</text>
+      <text>暂无笔记记录</text>
+      <text class="tl-empty-hint">开始写第一篇笔记吧～</text>
+    </view>
+  </scroll-view>
+
+  <!-- 加载状态 -->
+  <view class="tl-loading" wx:if="{{loading}}">
+    <text class="tl-load-icon">⏳</text>
+    <text>加载笔记中...</text>
+  </view>
+</view>

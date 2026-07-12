@@ -1,0 +1,180 @@
+/* app.wxss - 全局样式 + 主题变量 */
+page {
+  background-color: var(--bg-color, #f5f5f5);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-primary, #333);
+}
+
+/* ========== 浅色主题（默认） ========== */
+page {
+  --bg-color: #f5f5f5;
+  --card-bg: #ffffff;
+  --card-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-hint: #999999;
+  --text-placeholder: #cccccc;
+  --border-color: #eeeeee;
+  --border-light: #f5f5f5;
+  --accent-color: #2D8B7A;
+  --danger-color: #E74C3C;
+  --success-color: #27AE60;
+  --warning-color: #F39C12;
+  --input-bg: #fafafa;
+  --toolbar-bg: #ffffff;
+  --fab-shadow: 0 8rpx 24rpx rgba(45,139,122,0.4);
+  --overdue-bg: #FFF5F5;
+  --tab-active-bg: rgba(45,139,122,0.06);
+}
+
+/* ========== 皮肤：海洋蓝 ========== */
+page.theme-ocean {
+  --accent-color: #4A90D9;
+  --tab-active-bg: rgba(74,144,217,0.06);
+  --fab-shadow: 0 8rpx 24rpx rgba(74,144,217,0.4);
+}
+
+/* ========== 皮肤：玫瑰粉 ========== */
+page.theme-rose {
+  --accent-color: #E74C3C;
+  --tab-active-bg: rgba(231,76,60,0.06);
+  --fab-shadow: 0 8rpx 24rpx rgba(231,76,60,0.4);
+}
+
+/* ========== 皮肤：暖橙 ========== */
+page.theme-warm {
+  --accent-color: #F39C12;
+  --tab-active-bg: rgba(243,156,18,0.06);
+  --fab-shadow: 0 8rpx 24rpx rgba(243,156,18,0.4);
+}
+
+/* ========== 皮肤：薰衣草 ========== */
+page.theme-lavender {
+  --accent-color: #8E44AD;
+  --tab-active-bg: rgba(142,68,173,0.06);
+  --fab-shadow: 0 8rpx 24rpx rgba(142,68,173,0.4);
+}
+
+/* ========== 深色主题 ========== */
+@media (prefers-color-scheme: dark) {
+  page.theme-dark {
+    --bg-color: #1a1a2e;
+    --card-bg: #16213e;
+    --card-shadow: 0 2rpx 12rpx rgba(0,0,0,0.3);
+    --text-primary: #e0e0e0;
+    --text-secondary: #aaaaaa;
+    --text-hint: #777777;
+    --text-placeholder: #555555;
+    --border-color: #2a2a4a;
+    --border-light: #1e1e3a;
+    --accent-color: #48A892;
+    --danger-color: #E74C3C;
+    --success-color: #2ECC71;
+    --warning-color: #F39C12;
+    --input-bg: #1a1a2e;
+    --toolbar-bg: #16213e;
+    --fab-shadow: 0 8rpx 24rpx rgba(72,168,146,0.2);
+    --overdue-bg: rgba(231,76,60,0.15);
+    --tab-active-bg: rgba(72,168,146,0.12);
+  }
+}
+
+/* 通用容器 */
+.container {
+  min-height: 100vh;
+  padding-bottom: 20rpx;
+  background: var(--bg-color);
+}
+
+/* 通用卡片样式 */
+.card {
+  background: var(--card-bg);
+  border-radius: 16rpx;
+  margin: 20rpx;
+  padding: 30rpx;
+  box-shadow: var(--card-shadow);
+}
+
+/* 通用按钮 */
+.btn-primary {
+  background: linear-gradient(135deg, #2D8B7A, #1F6E5C);
+  color: #fff;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+  border: none;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #E74C3C, #C0392B);
+  color: #fff;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+  border: none;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+}
+
+.empty-state .empty-icon {
+  font-size: 100rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.4;
+}
+
+.empty-state .empty-text {
+  font-size: 28rpx;
+  color: var(--text-hint, #999);
+}
+
+/* 时间文本 */
+.time-text {
+  font-size: 24rpx;
+  color: var(--text-hint, #999);
+}
+
+/* 加载动画 */
+.loading-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.8);
+  z-index: 999;
+}
+
+/* 深色模式下的通用覆盖 */
+.theme-dark .container {
+  background: #1a1a2e;
+}
+
+.theme-dark .card {
+  background: #16213e;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.3);
+  color: #e0e0e0;
+}
+
+.theme-dark .empty-state .empty-text {
+  color: #777;
+}
+
+.theme-dark .time-text {
+  color: #777;
+}
+
+/* ===== 语音按钮行（通用） ===== */
+.voice-inline-row {
+  display: flex; align-items: center; gap: 16rpx;
+}
+.voice-inline-hint {
+  font-size: 24rpx; color: #27AE60; font-weight: 500;
+}
